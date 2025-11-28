@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/algofactory/">
+    <Project Path="ConsoleApp1/ConsoleApp1.csproj" Id="efb496bd-f0a6-4d6b-a05a-1b0065a0272f" />
+  </Folder>
+  <Folder Name="/common/">
+    <Project Path="ConsoleGames/ConsoleGames.csproj" />
+    <Project Path="Snake1/Snake1.csproj" />
+    <Project Path="Snake3/Snake3.csproj" Id="6efcf4c7-f4f4-4095-b96f-194350d89b07" />
+    <Project Path="TicTacStatic/TicTacStatic.csproj" />
+  </Folder>
+  <Folder Name="/etc/">
+    <Project Path="etc/3-Program1/3-Program1.csproj" />
+    <Project Path="etc/4-WpfApp/4-WpfApp.csproj" Id="3ac1378b-e451-4810-b171-4e292c7e8731" />
+    <Project Path="etc/KeyAvailable/2-SleepThread.csproj" Id="98d73e69-2f9b-4136-a720-e00a3ae1d666" />
+    <Project Path="etc/TicTac1(draft)/1-FirstArgs!.csproj" />
+  </Folder>
+  <Folder Name="/online/">
+    <Project Path="Desktop.Client/Desktop.Client.csproj" />
+    <Project Path="Server/Server.csproj" Id="3668c499-06f3-4ee4-8713-91a4098244c7" />
+  </Folder>
+</Solution>

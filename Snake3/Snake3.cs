@@ -1,0 +1,489 @@
+﻿namespace Snake3;
+
+public class Snake3 
+{
+    #region public creating methods
+
+    public static Snake3 CreateGame() => new Snake3();
+
+    #endregion
+#region Lyrics
+    List<string> Lyrics = new List<string>()
+    {
+        "Brain implosion energy",
+        "Ten thousand gramms of pure coffeine",
+        "Cause you can't overthink if your heart stops"
+    };
+    int lyricsIndex = -1;
+    private string NextLyrics()
+    {
+        if(lyricsIndex++ >= Lyrics.Count - 1)
+        {
+            lyricsIndex = 0;
+        }
+        return Lyrics[lyricsIndex];
+    }
+#endregion
+
+    internal Snake3()
+    {
+        ConsoleKey key = ConsoleKey.None;
+        while(key != ConsoleKey.Escape)
+        {
+            Console.Clear();
+            Console.WriteLine(NextLyrics());
+            Thread.Sleep(1500);
+            Run();
+        }
+
+    }
+    private void Run()
+    {
+        IndexedArray arr = new IndexedArray(19, CharacterContent.Field);
+        GameInfo info = new GameInfo(arr);
+        var snake = GetSnakePosition(arr, info);
+        CreateRandomFood(arr, snake);
+        Thread.Sleep(1500);
+
+        ConsoleKey key = ConsoleKey.None; 
+        Direction currentDirection = Direction.Right;
+        bool isThisIsTheEnd = false;
+        bool startOfMovement = true;
+        bool isPaused = false;
+        info.GameStatus = !isPaused; 
+        while (key != ConsoleKey.Escape && !isThisIsTheEnd)
+        {
+            while(Console.KeyAvailable)
+            {
+
+                key = Console.ReadKey(intercept: true).Key;
+                if(key == ConsoleKey.Spacebar)
+                {
+                    isPaused = !isPaused;
+                    info.GameStatus = !isPaused; 
+                }
+            }
+            if(isPaused)
+            {
+                continue;
+            }
+            if(startOfMovement)
+            {
+                var newDirection = KeyToDirection(key, currentDirection);
+                currentDirection = ChangeDirection(currentDirection, newDirection);
+                startOfMovement = false;
+            }
+            MoveSnake(currentDirection, snake, arr, ref isThisIsTheEnd);
+            Thread.Sleep(125);
+            startOfMovement = true;
+            info.Ticks++;
+        }
+    }
+
+    private void MoveSnake(Direction direction, Snake snake, IndexedArray arr, ref bool isGameEnded)
+    {
+        int speedX = 0;
+        int speedY = 0;
+
+        speedX = direction == Direction.Right ? 1 : direction == Direction.Left ? -1 : 0;
+        speedY = direction == Direction.Down ? 1 : direction == Direction.Up ? -1 : 0;
+
+        Point newPosition = snake.Head.Position;
+        newPosition.X += speedX;
+        newPosition.Y += speedY;
+        bool isInsideBoard = 
+            newPosition.X < arr.Size && newPosition.X >= 0 
+            && newPosition.Y < arr.Size && newPosition.Y >= 0;
+
+        if (isInsideBoard)
+        {
+            if(arr.GetPointValue(newPosition.X, newPosition.Y) == CharacterContent.Food)
+            {
+                snake.AddHead(arr, newPosition);
+                CreateRandomFood(arr, snake);
+            }
+            else if(arr.GetPointValue(newPosition) == CharacterContent.Tail)
+            {
+                // game cancel resolutions
+                isGameEnded = true;
+            }
+            else
+            {
+                snake.MoveSnake(direction);
+            }
+        }
+        else
+        {
+            // game cancel Resolutions
+            isGameEnded = true;
+        }
+    }
+    private Direction ChangeDirection(Direction currentDirection, Direction newDirection)
+    {
+        if(currentDirection == Direction.Right || currentDirection == Direction.Left)
+        {
+            return newDirection == Direction.Up || newDirection == Direction.Down ? newDirection : currentDirection;
+        }
+        else if(currentDirection == Direction.Down || currentDirection == Direction.Up)
+        {
+            return newDirection == Direction.Left || newDirection == Direction.Right ? newDirection : currentDirection;
+        }
+        return currentDirection;
+    }
+    private void CreateRandomFood(IndexedArray arr, Snake snake)
+    {
+        Random rand = new Random();
+        var point = new Point(rand.Next(arr.Size), rand.Next(arr.Size));
+        while(snake.ContainsValue(point))
+        {
+            point = new Point(rand.Next(arr.Size), rand.Next(arr.Size));
+        }
+        arr.SetPointValue(point.X, point.Y, CharacterContent.Food);
+    }
+    private Snake GetSnakePosition(IndexedArray arr, GameInfo info)
+    {
+        var point = new Point(arr.Size / 2, arr.Size / 2);
+        var head = new SnakeNode(arr, x: point.X, y: point.Y, content: CharacterContent.Head);
+        var snake = new Snake(arr, info);
+        snake.Head = head;
+        return snake;
+    }
+    private Direction KeyToDirection(ConsoleKey key, Direction oldDirection)
+    {
+        if (key == ConsoleKey.RightArrow || key == ConsoleKey.L)
+            return Direction.Right;
+        else if (key == ConsoleKey.LeftArrow || key == ConsoleKey.H)
+            return Direction.Left;
+        else if (key == ConsoleKey.UpArrow || key == ConsoleKey.K)
+            return Direction.Up;
+        else if (key == ConsoleKey.DownArrow || key == ConsoleKey.J)
+            return Direction.Down;
+        return oldDirection;
+    }
+}
+
+internal class Snake
+{
+    private IndexedArray _arr;
+    private GameInfo _info;
+    private int _length;
+    public int Length => _length;
+    internal SnakeNode Head { get; set; }
+    internal Snake(IndexedArray arr, GameInfo info)
+    {
+        _arr = arr;
+        _info = info;
+        _length = 1;
+        _info.Length = _length;
+    }
+    internal void AddHead(IndexedArray arr, Point point)
+    {
+        SnakeNode newHead = new SnakeNode(arr, point.X, point.Y, '@');
+        Head.Content = '+';
+        newHead.Next = Head;
+        Head = newHead;
+        _length++;
+        _info.Length = _length;
+    }
+    internal void MoveSnake(Direction direction)
+    {
+        if(Head.Next == null)
+        {
+            Head.NextPosition(direction);
+        }
+        else
+        {
+            Point tmp1, tmp2;
+
+            SnakeNode top = Head;
+            tmp1 = top.Position; // сохраняем старую позицию змеи
+            top.NextPosition(direction); // затем только эту позицию обновляем
+            top = top.Next;
+            while(top.Next != null)
+            {
+                tmp2 = top.Position;
+                top.NewPosition(tmp1);
+                tmp1 = tmp2;
+                top = top.Next;
+            }
+            top.NewPosition(tmp1);
+        }
+    }
+    internal bool ContainsValue(Point position)
+    {
+        SnakeNode top = Head;
+        while(top.Next != null)
+        {
+            if(top.Position.Equals(position))
+                return true;
+            top = top.Next;
+        }
+
+        if(top.Position.Equals(position))
+            return true;
+        return false;
+    }
+}
+
+internal class SnakeNode
+{
+    private IndexedArray _arraySource;
+    private char _content;
+    private Point _point;
+
+    public Point Position
+    {
+        get => _point;
+    }
+
+    public Char Content
+    {
+        get => _content;
+        set
+        {
+            _content = value;
+            _UpdateArraySource();
+        }
+    }
+
+    public SnakeNode Next;
+
+    public SnakeNode(IndexedArray arr, int x, int y, char content)
+    {
+        _arraySource = arr;
+        _point = new Point() { X = x, Y = y };
+        _content = content;
+        _UpdateArraySource();
+    }
+
+    public void NextPosition(Direction direction)
+    {
+        _ClearArraySource();
+        int x = direction == Direction.Right ? 1 : direction == Direction.Left ? -1 : 0;
+        int y = direction == Direction.Down ? 1 : direction == Direction.Up ? -1 : 0;
+        _point.X += x;
+        _point.Y += y;
+        _UpdateArraySource();
+    }
+    public void NewPosition(Point point)
+    {
+        _ClearArraySource();
+        _point = point;
+        _UpdateArraySource();
+    }
+   
+    private void _ClearArraySource()
+    {
+        _arraySource.SetPointValue(_point.X, _point.Y, CharacterContent.Field);
+    }
+    private void _UpdateArraySource()
+    {
+        _arraySource.SetPointValue(_point.X, _point.Y, _content);
+    }
+}
+internal static class CharacterContent 
+{
+    internal static char Field => '#';
+    internal static char Head => '@';
+    internal static char Tail => '+';
+    internal static char Food => 't';
+}
+public class IndexedArray
+{
+    private int _size;
+    private char _backgroundCharacter;
+    private char[] _arr;
+
+    public int Size { get => _size; }
+    public char BackgroundCharacter { get => _backgroundCharacter; }
+    public char[] Arr { get => _arr; }
+
+    public char this[int i]
+    {
+        get => _arr[i];
+        private set => _arr[i] = value;
+    }
+    public IndexedArray(int size, char background)
+    {
+        _size = size;
+        _backgroundCharacter = background;
+        _arr = new char[_size * _size];
+        Console.Clear();
+        for(int X = 0; X < _size; X++)
+        {
+            for(int Y = 0; Y < _size; Y++)
+            {
+                SetPointValue(X, Y, _backgroundCharacter);
+            }
+        }
+    }
+    public void Clear()
+    {
+        for(int X = 0; X < _size; X++)
+        {
+            for(int Y = 0; Y < _size; Y++)
+            {
+                SetPointValue(X, Y, _backgroundCharacter);
+            }
+        }
+    }
+    public void SetPointValue(int X, int Y, char character)
+    {
+        if (X >= _size || X < 0 || Y >= _size || Y < 0)
+        {
+            throw new System.Exception("Out of size of indexed array");
+        }
+        int index = IndexExtensions.GetIndex(X, Y, _size);
+        _arr[index] = character;
+        _OutToConsole(this, X, Y);
+    }
+    public char GetPointValue(int x, int y)
+    {
+        var index = IndexExtensions.GetIndex(x, y, _size);
+        return _arr[index];
+    }
+    public char GetPointValue(Point p)
+    {
+        var index = IndexExtensions.GetIndex(p.X, p.Y, _size);
+        return _arr[index];
+    }
+
+    internal static class IndexExtensions
+    {
+        internal static int GetIndex(int x, int y, int depth)
+        {
+            return x + depth * y;
+        }
+        internal static int GetXFrom(int index, int depth)
+        {
+            return index % depth; 
+        }
+        internal static int GetYFrom(int index, int depth)
+        {
+            return index / depth;
+        }
+    }
+    private static void _OutToConsole(IndexedArray arr, int x, int y)
+    {
+        Console.SetCursorPosition(x, y);
+        Console.Write(arr.GetPointValue(x, y));
+    }
+
+    internal void UpdateGameInfo(GameInfo info)
+    {
+        Console.SetCursorPosition(0, Size);
+        Console.Write(info.ToString());
+    }
+}
+public struct Point
+{
+    private int _x;
+    private int _y;    
+    public int X { get => _x; set => _x = value; }
+    public int Y { get => _y; set => _y = value; }
+
+    public Point()
+    {
+
+    }
+    public Point(int x, int y)
+    {
+        _x = x;
+        _y = y;
+    }
+    public override bool Equals(object? obj)
+    {
+        if (obj == null)
+            return false;
+        else
+        {
+            var point = (Point)obj;
+            return this.X == point.X && this.Y == point.Y;
+        }
+    }
+}
+public enum Direction
+{
+    Right,
+    Down,
+    Left,
+    Up
+}
+public class GameInfo
+{
+    private int _ticks;
+    private int _length;
+    private bool _gameStatus;
+    IndexedArray _arr;
+    public GameInfo(IndexedArray arr)
+    {
+        _arr = arr;
+    }
+    public int Ticks
+    {
+        get => _ticks;
+        set
+        {
+            _ticks = value;
+            _arr.UpdateGameInfo(this);
+        }
+    }
+    public int Length
+    {
+        get => _length;
+        set
+        {
+            _length = value;
+            _arr.UpdateGameInfo(this);
+        }
+    }
+    public bool GameStatus
+    {
+        get => _gameStatus;
+        set
+        {
+            _gameStatus = value;
+            _arr.UpdateGameInfo(this);
+        }
+    }
+    public override string ToString()
+    {
+        return $"Length is: {Length}\nTicks is: {Ticks}" +
+            $"\nGame is: {(_gameStatus ? "running" : "paused ")}";
+    }
+}
+
+#region комментарии
+
+//internal void MoveSnakeRight(SnakeNode snake)
+//{
+//    SnakeNode top = snake;
+//    while(top.Next != null)
+//    {
+//        top.X++;
+//        top = top.Next;
+//        // Почему забыли жопу?
+//        // Вот сейчас надо подумать.
+
+//        // А если добавить в конец то отвалится башка
+//        //top.X++;
+//    }
+//    top.X++;
+//}
+
+
+/*
+ * out bool isGameEnded
+ * Работает с одной стороны как переменная.
+ * Но будучи параметром, также является тем промежуточным значением,
+ * которое мы имеем право передавать в метод из внешней вызывающей стороны.
+ * 
+ * Параметр out требует от нас, чтобы переменная была назначена (assigned) перед выходом
+ * Т.е. мы не можем вернуть не присвоенное, не назнченное методом значение.
+ * (Параметр ref не ставит такого требования).
+ * 
+ * ref - мы предполагаем, что определение произошло уже вне.
+ * out - мы самостоятельно определяем назначенную нам переменную внутри
+ */
+
+#endregion
