@@ -5,7 +5,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Shapes;
 
-namespace Library.View 
+namespace Library.PcView
 {
     /// <summary>
     /// Interaction logic for MainWindow.xaml
