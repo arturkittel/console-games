@@ -1,4 +1,4 @@
-﻿namespace Snake3;
+﻿namespace Library.ConsoleView;
 
 public class Snake3 
 {

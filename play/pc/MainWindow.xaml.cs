@@ -5,7 +5,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Shapes;
 
-namespace _4_WpfApp
+namespace Library.View 
 {
     /// <summary>
     /// Interaction logic for MainWindow.xaml

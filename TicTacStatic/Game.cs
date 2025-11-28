@@ -1,6 +1,6 @@
-﻿namespace TicTacStatic;
+﻿namespace Library.ConsoleView;
 
-public static class Game
+public static class TicTacStatic 
 {
     static int SIZE = 3;
     static readonly char PlayerNULL = '-';
@@ -13,7 +13,7 @@ public static class Game
 
     static char CurrentInputBase => _inputBase[_currentInput];
 
-    public static void Launch(string[] args)
+    public static void Launch()
     {
         Initialize();
         Run();

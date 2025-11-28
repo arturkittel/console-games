@@ -9,13 +9,13 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ConsoleApp1", "ConsoleApp1\
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "common", "common", "{881589EE-639B-0A35-DBCE-5D94E4FC90C0}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ConsoleGames", "ConsoleGames\ConsoleGames.csproj", "{F7D25766-5227-07DA-9B6D-4408BDB36930}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Library.ConsoleView", "ConsoleGames\Library.ConsoleView.csproj", "{F7D25766-5227-07DA-9B6D-4408BDB36930}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Snake1", "Snake1\Snake1.csproj", "{58E64A17-2C22-9A2C-702B-97CC05AA250F}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Library.ConsoleView.Snake", "Snake1\Library.ConsoleView.Snake.csproj", "{58E64A17-2C22-9A2C-702B-97CC05AA250F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Snake3", "Snake3\Snake3.csproj", "{6EFCF4C7-F4F4-4095-B96F-194350D89B07}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Library.ConsoleView.Snake3", "Snake3\Library.ConsoleView.Snake3.csproj", "{6EFCF4C7-F4F4-4095-B96F-194350D89B07}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TicTacStatic", "TicTacStatic\TicTacStatic.csproj", "{9C6E047C-A4FD-6783-6DE2-B81AD33625F3}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Library.ConsoleView.TicTacStatic", "TicTacStatic\Library.ConsoleView.TicTacStatic.csproj", "{9C6E047C-A4FD-6783-6DE2-B81AD33625F3}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "etc", "etc", "{B453D61F-9BF5-9BBA-8939-A80221E2DE73}"
 EndProject
@@ -34,6 +34,10 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "play", "play", "{352CE6AC-6D86-458D-806F-418647EC5604}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "pc", "play\pc\pc.csproj", "{429771FC-B29D-CF47-73CD-39A5B95CA95D}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "logics", "logics", "{D3342D37-6979-4059-B2BE-572EAB112F35}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Library.Logics", "Library.Logics\Library.Logics.csproj", "{AE80CC42-331B-4B50-BE51-A3670644BD52}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -85,6 +89,10 @@ Global
 		{429771FC-B29D-CF47-73CD-39A5B95CA95D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{429771FC-B29D-CF47-73CD-39A5B95CA95D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{429771FC-B29D-CF47-73CD-39A5B95CA95D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AE80CC42-331B-4B50-BE51-A3670644BD52}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AE80CC42-331B-4B50-BE51-A3670644BD52}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AE80CC42-331B-4B50-BE51-A3670644BD52}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AE80CC42-331B-4B50-BE51-A3670644BD52}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -101,5 +109,9 @@ Global
 		{98A57C19-5F68-4845-BDBA-A3C4E97E0269} = {B1BEE3B9-CB1B-7C3A-7459-80CE8901F093}
 		{3668C499-06F3-4EE4-8713-91A4098244C7} = {B1BEE3B9-CB1B-7C3A-7459-80CE8901F093}
 		{429771FC-B29D-CF47-73CD-39A5B95CA95D} = {352CE6AC-6D86-458D-806F-418647EC5604}
+		{AE80CC42-331B-4B50-BE51-A3670644BD52} = {D3342D37-6979-4059-B2BE-572EAB112F35}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {11CFE058-A5B6-4E08-BDAC-41E4250C86DF}
 	EndGlobalSection
 EndGlobal

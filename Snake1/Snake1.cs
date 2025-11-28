@@ -1,19 +1,22 @@
-﻿namespace Snake1;
+﻿namespace Library.ConsoleView;
 
-public class Game
+public class Snake1 
 {
+    public static Snake1 CreateGame() => new Snake1();
+
+
     private readonly static int SIZE = 10;
     private readonly int D = 1;
     private char[] GAME;
     private Node SNAKE;
     private MoveDirection _moveDirection;
 
-    public Game(int speed)
+    internal Snake1()
     {
-        Initialize(speed);
+        Initialize();
         Run();
     }
-    internal void Initialize(int speed)
+    internal void Initialize()
     {
         _moveDirection = MoveDirection.Right;
 

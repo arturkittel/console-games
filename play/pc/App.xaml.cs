@@ -1,8 +1,6 @@
-﻿using System.Configuration;
-using System.Data;
-using System.Windows;
+﻿using System.Windows;
 
-namespace _4_WpfApp
+namespace Library.View 
 {
     /// <summary>
     /// Interaction logic for App.xaml

@@ -8,9 +8,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Snake1\Snake1.csproj" />
-    <ProjectReference Include="..\Snake3\Snake3.csproj" />
-    <ProjectReference Include="..\TicTacStatic\TicTacStatic.csproj" />
+    <ProjectReference Include="..\Snake1\Library.ConsoleView.Snake.csproj" />
+    <ProjectReference Include="..\Snake3\Library.ConsoleView.Snake3.csproj" />
+    <ProjectReference Include="..\TicTacStatic\Library.ConsoleView.TicTacStatic.csproj" />
   </ItemGroup>
 
 </Project>
