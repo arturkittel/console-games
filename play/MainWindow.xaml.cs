@@ -25,13 +25,15 @@ namespace Library.PcView
         //-------------------------------------------------------------------
 
         #region Constructors
-
+        
+        IndexedArray arr; 
         /// <summary>
         /// Default constructor.
         /// </summary>
         public CustomPanel()
             : base()
         {
+            arr = new IndexedArray(5, '-');
         }
 
         #endregion Constructors
