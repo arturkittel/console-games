@@ -388,7 +388,7 @@ namespace Library.Logics
             }
             int index = IndexExtensions.GetIndex(X, Y, _size);
             _arr[index] = character;
-            _OutToConsole(this, X, Y);
+            _OutToConsole(X, Y, GetPointValue(X, Y));
         }
 
         public char GetPointValue(int x, int y)
@@ -419,10 +419,10 @@ namespace Library.Logics
             }
         }
 
-        private static void _OutToConsole(IndexedArray arr, int x, int y)
+        private void _OutToConsole(int x, int y, char symbol)
         {
             Console.SetCursorPosition(x, y);
-            Console.Write(arr.GetPointValue(x, y));
+            Console.Write(symbol);
         }
 
         public void UpdateGameInfo(IGameInfo info)
