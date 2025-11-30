@@ -4,12 +4,15 @@ namespace Library.ConsoleView;
 
 public class Snake3 
 {
+
     #region public creating methods
 
     public static Snake3 CreateGame() => new Snake3();
 
     #endregion
-#region Lyrics
+
+        #region Lyrics
+
     List<string> Lyrics = new List<string>()
     {
         "Brain implosion energy",
@@ -25,7 +28,7 @@ public class Snake3
         }
         return Lyrics[lyricsIndex];
     }
-#endregion
+        #endregion
 
     internal Snake3()
     {
@@ -39,9 +42,10 @@ public class Snake3
         }
 
     }
+   
     private void Run()
     {
-        IndexedArray arr = new IndexedArray(19, CharacterContent.Field);
+        IndexedArray arr = new IndexedArray(19, CharacterContent.Field, new ConsoleWarp());
         GameInfo info = new GameInfo(arr);
         SnakeRules rules = new SnakeRules();
         var snake = rules.GetSnakePosition(arr, info);
@@ -82,6 +86,7 @@ public class Snake3
             info.Ticks++;
         }
     }
+
 }
 
 

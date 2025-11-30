@@ -343,6 +343,7 @@ namespace Library.Logics
         private int _size;
         private char _backgroundCharacter;
         private char[] _arr;
+        private IConsoleManipulator _consoleOutputSource;
 
         public int Size { get => _size; }
         public char BackgroundCharacter { get => _backgroundCharacter; }
@@ -354,12 +355,15 @@ namespace Library.Logics
             private set => _arr[i] = value;
         }
 
-        public IndexedArray(int size, char background)
+        public IndexedArray(int size, char background, 
+                IConsoleManipulator consoleOutputSource)
         {
+            _consoleOutputSource = consoleOutputSource;
+
             _size = size;
             _backgroundCharacter = background;
             _arr = new char[_size * _size];
-            Console.Clear();
+            _consoleOutputSource.Clear();
             for(int X = 0; X < _size; X++)
             {
                 for(int Y = 0; Y < _size; Y++)
@@ -421,24 +425,33 @@ namespace Library.Logics
 
         private void _OutToConsole(int x, int y, char symbol)
         {
-            Console.SetCursorPosition(x, y);
-            Console.Write(symbol);
+            _consoleOutputSource.SetCursorPosition(x, y);
+            _consoleOutputSource.Write(symbol);
         }
 
         public void UpdateGameInfo(IGameInfo info)
         {
-            Console.SetCursorPosition(0, Size);
-            Console.Write(info.ToString());
+            _consoleOutputSource.SetCursorPosition(0, Size);
+            _consoleOutputSource.Write(info.ToString());
         }
     }
+
+
+        #endregion
+
+        #region IConsoleManipulator
 
     public interface IConsoleManipulator
     {
        public void SetCursorPosition(int x, int y);
        public void Write(char symbol);
+       public void Write(string str);
        public void Clear();
     }
-
+    
+    // Когда я буду использовать новые классы ConsoleWarp
+    // Нужен будет новый приемик IConsoleManipulator
+    // Куда нужно будет заправлять вывод (например в графический источник)
     public class ConsoleWarp : IConsoleManipulator
     {
        public void SetCursorPosition(int x, int y) 
@@ -451,6 +464,11 @@ namespace Library.Logics
           Console.Write(symbol);
        }
 
+       public void Write(string str)
+       {
+           Console.Write(str);
+       }
+
        public void Clear()
        {
           Console.Clear();
@@ -458,7 +476,6 @@ namespace Library.Logics
     }
 
         #endregion
-
 
         #region комментарии
 
@@ -494,5 +511,4 @@ namespace Library.Logics
          */
 
         #endregion
-
 }
