@@ -1,5 +1,6 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using Library.Logics;
 
@@ -14,6 +15,11 @@ namespace Library.PcView
         {
             InitializeComponent();
         }
+
+        private void KeyEvent(object sender, KeyEventArgs e)
+        {
+            game.PerformKey(e.Key);
+        }
     }
     
     public class CustomPanel : Panel 
@@ -26,19 +32,62 @@ namespace Library.PcView
 
         #region Constructors
         
-        IndexedArray arr; 
         /// <summary>
         /// Default constructor.
         /// </summary>
         public CustomPanel()
             : base()
         {
-            arr = new IndexedArray(5, '-');
         }
 
         #endregion Constructors
 
+        //-------------------------------------------------------------------
+        //
+        //  Public Methods 
+        //
+        //-------------------------------------------------------------------
+            #region Public Methods
 
+            public void PerformKey(System.Windows.Input.Key windowsKey)
+            {
+               if(windowsKey == Key.J || windowsKey == Key.K || windowsKey == Key.H || windowsKey == Key.L)
+               {
+                   var currentDirection = Direction.Right; 
+
+                   System.ConsoleKey key = FromWindowsToConsole(windowsKey);
+                    
+                   // Get direction from key
+                   var newDirection = GameRules.KeyToDirection(key, currentDirection);
+                   // currentDirection = GameRules.ChangeDirection(currentDirection, newDirection);
+                    
+                   // Move snake in direction
+                   GameRules.MoveSnake(newDirection, _snake, _arr, ref _isGameEnded);
+                   // RK: Why to use static MoveSnake whenever you can use non static? 
+
+                   MessageBox.Show(_snake.Head.Position.ToString());
+               }
+            }
+
+            private System.ConsoleKey FromWindowsToConsole(System.Windows.Input.Key windowsKey)
+            {
+               switch(windowsKey)
+               {
+                   case System.Windows.Input.Key.J:
+                       return System.ConsoleKey.J;
+                   case System.Windows.Input.Key.K:
+                       return System.ConsoleKey.K;
+                   case System.Windows.Input.Key.H:
+                       return System.ConsoleKey.H;
+                   case System.Windows.Input.Key.L:
+                       return System.ConsoleKey.L;
+                   default:
+                       return System.ConsoleKey.L;
+               } 
+            }
+
+
+            #endregion
 
         //-------------------------------------------------------------------
         //
@@ -124,15 +173,21 @@ namespace Library.PcView
         /// </summary>
         protected override UIElementCollection CreateUIElementCollection(FrameworkElement logicalParent)
         {
-            
+             
             var newCollection = base.CreateUIElementCollection(logicalParent);
             int size = Rows * Columns;
 
-            _value = new char[size];
+            _warp = new WindowWarp();
+            _arr = new IndexedArray(Rows, '-', _warp);
+
+            _cursorX = 0;
+            _cursorY = 0;
+
+            _snake = GameRules.CreateSnake(_arr, null);
+            GameRules.CreateRandomFood(_arr, _snake);
 
             for (int i = 0; i < size; i++)
             {
-                _value[i] = '#';
 
                 //WARK: добавление новых элементов в заисимости от указанного в разметке типа (Button, Label ...)
                 //Элемент могут быть кликабельные и нет
@@ -145,7 +200,7 @@ namespace Library.PcView
                 //    Stroke = new SolidColorBrush(Color.FromRgb(0, 0, 0))};                
                 childItem.Content = new Label()
                 {
-                    Content = _value[i],
+                    Content = _arr[i],
                     Background = new SolidColorBrush(color),
                     BorderBrush = new SolidColorBrush(Color.FromRgb(0, 0, 0)),
                     BorderThickness = new Thickness(1),
@@ -368,6 +423,19 @@ namespace Library.PcView
         private int _rows;
         private int _columns;
         private char[] _value;
+
+        private int _cursorX;
+        private int _cursorY;
+        
+        private IndexedArray _arr; 
+        private WindowWarp _warp;
+        private Snake _snake;
+
+        private bool _isGameEnded = false;
+
+        // Тред перемещения
+        // Универсальный Key
+
     }
 
 

@@ -5,10 +5,31 @@ using System.Text;
 namespace Library.Logics
 {
 
-    public class SnakeRules
-    {
+    #region snake rules
 
-        public void MoveSnake(Direction direction, Snake snake, IndexedArray arr, ref bool isGameEnded)
+    public static class GameRules 
+    {
+        public static void CreateRandomFood(IndexedArray arr, Snake snake)
+        {
+            Random rand = new Random();
+            var point = new Point(rand.Next(arr.Size), rand.Next(arr.Size));
+            while(snake.ContainsValue(point))
+            {
+                point = new Point(rand.Next(arr.Size), rand.Next(arr.Size));
+            }
+            arr.SetPointValue(point.X, point.Y, CharacterContent.Food);
+        }
+
+        public static Snake CreateSnake(IndexedArray arr, GameInfo info)
+        {
+            var point = new Point(arr.Size / 2, arr.Size / 2);
+            var head = new SnakeNode(arr, x: point.X, y: point.Y, content: CharacterContent.Head);
+            var snake = new Snake(arr, info);
+            snake.Head = head;
+            return snake;
+        }
+
+        public static void MoveSnake(Direction direction, Snake snake, IndexedArray arr, ref bool isGameEnded)
         {
             int speedX = 0;
             int speedY = 0;
@@ -47,7 +68,7 @@ namespace Library.Logics
             }
         }
 
-        public Direction ChangeDirection(Direction currentDirection, Direction newDirection)
+        public static Direction ChangeDirection(Direction currentDirection, Direction newDirection)
         {
             if(currentDirection == Direction.Right || currentDirection == Direction.Left)
             {
@@ -60,27 +81,7 @@ namespace Library.Logics
             return currentDirection;
         }
 
-        public void CreateRandomFood(IndexedArray arr, Snake snake)
-        {
-            Random rand = new Random();
-            var point = new Point(rand.Next(arr.Size), rand.Next(arr.Size));
-            while(snake.ContainsValue(point))
-            {
-                point = new Point(rand.Next(arr.Size), rand.Next(arr.Size));
-            }
-            arr.SetPointValue(point.X, point.Y, CharacterContent.Food);
-        }
-
-        public Snake GetSnakePosition(IndexedArray arr, GameInfo info)
-        {
-            var point = new Point(arr.Size / 2, arr.Size / 2);
-            var head = new SnakeNode(arr, x: point.X, y: point.Y, content: CharacterContent.Head);
-            var snake = new Snake(arr, info);
-            snake.Head = head;
-            return snake;
-        }
-
-        public Direction KeyToDirection(ConsoleKey key, Direction oldDirection)
+        public static Direction KeyToDirection(ConsoleKey key, Direction oldDirection)
         {
             if (key == ConsoleKey.RightArrow || key == ConsoleKey.L)
                 return Direction.Right;
@@ -95,6 +96,10 @@ namespace Library.Logics
 
     }
 
+    #endregion
+
+    #region SnakeNode
+
     public class Snake
     {
 
@@ -102,14 +107,18 @@ namespace Library.Logics
         private GameInfo _info;
         private int _length;
         public int Length => _length;
-        internal SnakeNode Head { get; set; }
+        public SnakeNode Head { get; set; }
 
         internal Snake(IndexedArray arr, GameInfo info)
         {
             _arr = arr;
             _info = info;
             _length = 1;
-            _info.Length = _length;
+            
+            if(info != null)
+            {
+                _info.Length = _length;
+            }
         }
 
         internal void AddHead(IndexedArray arr, Point point)
@@ -119,7 +128,11 @@ namespace Library.Logics
             newHead.Next = Head;
             Head = newHead;
             _length++;
-            _info.Length = _length;
+
+            if(_info != null)
+            {
+                _info.Length = _length;
+            }
         }
 
         internal void MoveSnake(Direction direction)
@@ -164,7 +177,7 @@ namespace Library.Logics
 
     }
 
-    internal class SnakeNode
+    public class SnakeNode
     {
         private IndexedArray _arraySource;
         private char _content;
@@ -224,6 +237,10 @@ namespace Library.Logics
 
     }
 
+    #endregion
+
+    #region Entities
+
     public static class CharacterContent 
     {
         
@@ -244,6 +261,42 @@ namespace Library.Logics
         Left,
         Up
     }
+
+    public struct Point
+    {
+        private int _x;
+        private int _y;    
+        public int X { get => _x; set => _x = value; }
+        public int Y { get => _y; set => _y = value; }
+
+        public Point()
+        {
+
+        }
+
+        public Point(int x, int y)
+        {
+            _x = x;
+            _y = y;
+        }
+
+        public override bool Equals(object? obj)
+        {
+            if (obj == null)
+                return false;
+            else
+            {
+                var point = (Point)obj;
+                return this.X == point.X && this.Y == point.Y;
+            }
+        }
+
+        public override string ToString() => $"x: {X}, y: {Y}";
+
+    }
+    #endregion
+
+    #region IGameInfo
 
     public class GameInfo : IGameInfo
     {
@@ -301,38 +354,9 @@ namespace Library.Logics
 
     }
 
-    public struct Point
-    {
-        private int _x;
-        private int _y;    
-        public int X { get => _x; set => _x = value; }
-        public int Y { get => _y; set => _y = value; }
+    #endregion
 
-        public Point()
-        {
-
-        }
-
-        public Point(int x, int y)
-        {
-            _x = x;
-            _y = y;
-        }
-
-        public override bool Equals(object? obj)
-        {
-            if (obj == null)
-                return false;
-            else
-            {
-                var point = (Point)obj;
-                return this.X == point.X && this.Y == point.Y;
-            }
-        }
-
-    }
-
-        #region Indexed Array
+    #region Indexed Array
     
     /// <summary>
     /// Массив X,Y проиндексированный как обычный линейный массив
@@ -437,9 +461,9 @@ namespace Library.Logics
     }
 
 
-        #endregion
+    #endregion
 
-        #region IConsoleManipulator
+    #region IConsoleManipulator
 
     public interface IConsoleManipulator
     {
@@ -475,9 +499,28 @@ namespace Library.Logics
        }
     }
 
-        #endregion
+    public class WindowWarp : IConsoleManipulator
+    {
+       public void SetCursorPosition(int x, int y) 
+       {
+       }
 
-        #region комментарии
+       public void Write(char symbol)
+       {
+       }
+
+       public void Write(string str)
+       {
+       }
+
+       public void Clear()
+       {
+       }
+    }
+
+    #endregion
+
+    #region комментарии
 
         //internal void MoveSnakeRight(SnakeNode snake)
         //{
@@ -508,7 +551,10 @@ namespace Library.Logics
          * 
          * ref - мы предполагаем, что определение произошло уже вне.
          * out - мы самостоятельно определяем назначенную нам переменную внутри
+         *
+         * ref - работает на Reference
+         * out - на Output
          */
 
-        #endregion
+    #endregion
 }

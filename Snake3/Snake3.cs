@@ -15,9 +15,9 @@ public class Snake3
 
     List<string> Lyrics = new List<string>()
     {
-        "Brain implosion energy",
-        "Ten thousand gramms of pure coffeine",
-        "Cause you can't overthink if your heart stops"
+        "A",
+        "B",
+        "C"
     };
     int lyricsIndex = -1;
     private string NextLyrics()
@@ -32,26 +32,33 @@ public class Snake3
 
     internal Snake3()
     {
+        ConsoleWarp warp = new ConsoleWarp();
         ConsoleKey key = ConsoleKey.None;
         while(key != ConsoleKey.Escape)
         {
             Console.Clear();
             Console.WriteLine(NextLyrics());
             Thread.Sleep(1500);
-            Run();
+            Run(warp);
         }
 
     }
    
-    private void Run()
+    private void Run(ConsoleWarp warp)
     {
-        IndexedArray arr = new IndexedArray(19, CharacterContent.Field, new ConsoleWarp());
+        // Initialize indexed array 
+        IndexedArray arr = new IndexedArray(19, CharacterContent.Field, warp); 
+
+        // Initialize game info 
         GameInfo info = new GameInfo(arr);
-        SnakeRules rules = new SnakeRules();
-        var snake = rules.GetSnakePosition(arr, info);
-        rules.CreateRandomFood(arr, snake);
+        
+        // Initialize snake rules
+        var snake = GameRules.CreateSnake(arr, info);
+        GameRules.CreateRandomFood(arr, snake);
+
         Thread.Sleep(1500);
 
+        // Initialize game
         ConsoleKey key = ConsoleKey.None; 
         Direction currentDirection = Direction.Right;
         bool isThisIsTheEnd = false;
@@ -76,11 +83,11 @@ public class Snake3
             }
             if(startOfMovement)
             {
-                var newDirection = rules.KeyToDirection(key, currentDirection);
-                currentDirection = rules.ChangeDirection(currentDirection, newDirection);
+                var newDirection = GameRules.KeyToDirection(key, currentDirection);
+                currentDirection = GameRules.ChangeDirection(currentDirection, newDirection);
                 startOfMovement = false;
             }
-            rules.MoveSnake(currentDirection, snake, arr, ref isThisIsTheEnd);
+            GameRules.MoveSnake(currentDirection, snake, arr, ref isThisIsTheEnd);
             Thread.Sleep(125);
             startOfMovement = true;
             info.Ticks++;

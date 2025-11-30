@@ -5,7 +5,7 @@
   </ItemGroup>
 
   <PropertyGroup>
-    <OutputType>WinExe</OutputType>
+    <OutputType>Exe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <RootNamespace>_4_WpfApp</RootNamespace>
     <Nullable>enable</Nullable>

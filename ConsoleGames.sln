@@ -35,6 +35,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Library.Logics", "Library.L
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "4-ConsoleApp1", "ConsoleApp1\4-ConsoleApp1.csproj", "{954B7240-3060-3348-3DDE-FD386E2D278E}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Library.PcView", "play\Library.PcView.csproj", "{DCF9AABA-8143-7476-AD9C-1FA318211BDF}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -85,6 +87,10 @@ Global
 		{954B7240-3060-3348-3DDE-FD386E2D278E}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{954B7240-3060-3348-3DDE-FD386E2D278E}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{954B7240-3060-3348-3DDE-FD386E2D278E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DCF9AABA-8143-7476-AD9C-1FA318211BDF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DCF9AABA-8143-7476-AD9C-1FA318211BDF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DCF9AABA-8143-7476-AD9C-1FA318211BDF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DCF9AABA-8143-7476-AD9C-1FA318211BDF}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -101,6 +107,7 @@ Global
 		{3668C499-06F3-4EE4-8713-91A4098244C7} = {B1BEE3B9-CB1B-7C3A-7459-80CE8901F093}
 		{AE80CC42-331B-4B50-BE51-A3670644BD52} = {D3342D37-6979-4059-B2BE-572EAB112F35}
 		{954B7240-3060-3348-3DDE-FD386E2D278E} = {B453D61F-9BF5-9BBA-8939-A80221E2DE73}
+		{DCF9AABA-8143-7476-AD9C-1FA318211BDF} = {352CE6AC-6D86-458D-806F-418647EC5604}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {11CFE058-A5B6-4E08-BDAC-41E4250C86DF}
