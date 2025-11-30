@@ -8,13 +8,6 @@
         Title="MainWindow" Height="800" Width="800">
     <Grid>
         <local:CustomPanel Rows="24" Columns="24">
-            <!--<Button Content="A"/>
-            <Button Content="A"/>
-            <Button Content="A"/>
-            <Button Content="A"/>
-            <Button Content="A"/>
-            <Button Content="A"/>
-            <Button Content="A"/>-->
         </local:CustomPanel>
     </Grid>
 </Window>
