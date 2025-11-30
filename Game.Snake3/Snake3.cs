@@ -43,7 +43,8 @@ public class Snake3
         }
 
     }
-   
+    
+    // Можно ведь отвязаться от консольного ввода    
     private void Run(ConsoleWarp warp)
     {
         // Initialize indexed array 
