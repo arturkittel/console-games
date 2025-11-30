@@ -432,6 +432,31 @@ namespace Library.Logics
         }
     }
 
+    public interface IConsoleManipulator
+    {
+       public void SetCursorPosition(int x, int y);
+       public void Write(char symbol);
+       public void Clear();
+    }
+
+    public class ConsoleWarp : IConsoleManipulator
+    {
+       public void SetCursorPosition(int x, int y) 
+       {
+           Console.SetCursorPosition(x, y);
+       }
+
+       public void Write(char symbol)
+       {
+          Console.Write(symbol);
+       }
+
+       public void Clear()
+       {
+          Console.Clear();
+       }
+    }
+
         #endregion
 
 
