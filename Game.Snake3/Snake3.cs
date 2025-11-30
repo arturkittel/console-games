@@ -87,6 +87,7 @@ public class Snake3
                 currentDirection = GameRules.ChangeDirection(currentDirection, newDirection);
                 startOfMovement = false;
             }
+            // Вот как найти MoveSnake recursively?
             GameRules.MoveSnake(currentDirection, snake, arr, ref isThisIsTheEnd);
             Thread.Sleep(125);
             startOfMovement = true;
