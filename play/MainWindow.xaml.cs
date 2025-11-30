@@ -1,7 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Library.Logics;
+using Library.Logics;
 
 namespace Library.PcView
 {
