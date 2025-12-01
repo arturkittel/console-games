@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Library.Logics\Library.Logics.csproj" />
+    <ProjectReference Include="..\Logics.Snake3\Library.Logics.csproj" />
   </ItemGroup>
 
 </Project>

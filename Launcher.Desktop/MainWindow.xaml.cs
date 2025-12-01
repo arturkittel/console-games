@@ -177,8 +177,8 @@ namespace Library.PcView
             var newCollection = base.CreateUIElementCollection(logicalParent);
             int size = Rows * Columns;
 
-            _warp = new WindowWarp();
-            _arr = new IndexedArray(Rows, '-', _warp);
+            _outputSource = new WindowOutputSource();
+            _arr = new IndexedArray(Rows, '-', _outputSource);
 
             _cursorX = 0;
             _cursorY = 0;
@@ -428,7 +428,7 @@ namespace Library.PcView
         private int _cursorY;
         
         private IndexedArray _arr; 
-        private WindowWarp _warp;
+        private WindowOutputSource _outputSource;
         private Snake _snake;
 
         private bool _isGameEnded = false;

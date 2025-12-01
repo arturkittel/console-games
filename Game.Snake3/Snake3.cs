@@ -11,47 +11,30 @@ public class Snake3
 
     #endregion
 
-        #region Lyrics
-
-    List<string> Lyrics = new List<string>()
-    {
-        "A",
-        "B",
-        "C"
-    };
-    int lyricsIndex = -1;
-    private string NextLyrics()
-    {
-        if(lyricsIndex++ >= Lyrics.Count - 1)
-        {
-            lyricsIndex = 0;
-        }
-        return Lyrics[lyricsIndex];
-    }
-        #endregion
-
     internal Snake3()
     {
-        ConsoleWarp warp = new ConsoleWarp();
+        ConsoleOutputSource outputSource = new ConsoleOutputSource();
         ConsoleKey key = ConsoleKey.None;
         while(key != ConsoleKey.Escape)
         {
             Console.Clear();
-            Console.WriteLine(NextLyrics());
+            Console.WriteLine("Oops");
             Thread.Sleep(1500);
-            Run(warp);
+            Run(outputSource);
         }
 
     }
     
     // Можно ведь отвязаться от консольного ввода    
-    private void Run(ConsoleWarp warp)
+    // GameRules должен перестать быть статическим
+    private void Run(ConsoleOutputSource warp)
     {
         // Initialize indexed array 
         IndexedArray arr = new IndexedArray(19, CharacterContent.Field, warp); 
 
         // Initialize game info 
         GameInfo info = new GameInfo(arr);
+        info.Ticks = 5;
         
         // Initialize snake rules
         var snake = GameRules.CreateSnake(arr, info);

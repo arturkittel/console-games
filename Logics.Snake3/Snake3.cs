@@ -98,7 +98,7 @@ namespace Library.Logics
 
     #endregion
 
-    #region SnakeNode
+    #region Snake
 
     public class Snake
     {
@@ -367,7 +367,7 @@ namespace Library.Logics
         private int _size;
         private char _backgroundCharacter;
         private char[] _arr;
-        private IConsoleManipulator _consoleOutputSource;
+        private IOutputSource _consoleOutputSource;
 
         public int Size { get => _size; }
         public char BackgroundCharacter { get => _backgroundCharacter; }
@@ -380,7 +380,7 @@ namespace Library.Logics
         }
 
         public IndexedArray(int size, char background, 
-                IConsoleManipulator consoleOutputSource)
+                 IOutputSource consoleOutputSource)
         {
             _consoleOutputSource = consoleOutputSource;
 
@@ -465,7 +465,7 @@ namespace Library.Logics
 
     #region IConsoleManipulator
 
-    public interface IConsoleManipulator
+    public interface IOutputSource 
     {
        public void SetCursorPosition(int x, int y);
        public void Write(char symbol);
@@ -476,7 +476,7 @@ namespace Library.Logics
     // Когда я буду использовать новые классы ConsoleWarp
     // Нужен будет новый приемик IConsoleManipulator
     // Куда нужно будет заправлять вывод (например в графический источник)
-    public class ConsoleWarp : IConsoleManipulator
+    public class ConsoleOutputSource : IOutputSource 
     {
        public void SetCursorPosition(int x, int y) 
        {
@@ -499,7 +499,7 @@ namespace Library.Logics
        }
     }
 
-    public class WindowWarp : IConsoleManipulator
+    public class WindowOutputSource : IOutputSource 
     {
        public void SetCursorPosition(int x, int y) 
        {
