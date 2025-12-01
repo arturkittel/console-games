@@ -63,7 +63,7 @@ namespace Library.PcView
                     
                    // Move snake in direction
                    // Rules is already initialized here...
-                   _rules.MoveSnake(newDirection, ref _isGameEnded);
+                   _rules.MoveSnake(ref _isGameEnded);
                    // RK: Why to use static MoveSnake whenever you can use non static? 
 
                    MessageBox.Show(_snake.Head.Position.ToString());
@@ -180,12 +180,11 @@ namespace Library.PcView
 
             _outputSource = new WindowOutputSource();
             _arr = new IndexedArray(Rows, '-', _outputSource);
-            _rules = new GameRules(_arr, null);
+            _rules = new GameRules(_arr);
 
             _cursorX = 0;
             _cursorY = 0;
 
-            _rules.CreateRandomFood();
 
             for (int i = 0; i < size; i++)
             {

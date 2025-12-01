@@ -12,16 +12,39 @@ namespace Library.Logics
         private Snake _snake;
         private IndexedArray _arr;
         private GameInfo _info;
+        private GameStatus _status;
+        private Direction _direction;
+        private bool _startOfMovement;
 
-        public GameRules(IndexedArray arr, GameInfo info)
+        public GameStatus Status => _status;
+
+        public void Pause()
+        {
+            if(_status == GameStatus.Running)
+            {
+                _status = GameStatus.Paused;
+            }
+            else if(_status == GameStatus.Paused)
+            {
+                _status = GameStatus.Running;
+            }
+        }
+        public bool IsPaused => Status == GameStatus.Paused;
+
+        public GameRules(IndexedArray arr)
         {
             _arr = arr;
-            _snake = CreateSnake(info);
+            _info = new GameInfo(_arr);
+            _snake = CreateSnake();
+            CreateRandomFood();
+            _status = GameStatus.Running;
+            _direction = Direction.Right;
+            _startOfMovement = true;
         }
 
-        #region static creation methods
+        #region private creation methods
 
-        public void CreateRandomFood()
+        private void CreateRandomFood()
         {
             Random rand = new Random();
             var point = new Point(rand.Next(_arr.Size), rand.Next(_arr.Size));
@@ -32,24 +55,42 @@ namespace Library.Logics
             _arr.SetPointValue(point.X, point.Y, CharacterContent.Food);
         }
 
-        private Snake CreateSnake(GameInfo info)
+        private Snake CreateSnake()
         {
             var point = new Point(_arr.Size / 2, _arr.Size / 2);
             var head = new SnakeNode(_arr, x: point.X, y: point.Y, content: CharacterContent.Head);
-            var snake = new Snake(_arr, info);
+            var snake = new Snake(_arr, _info);
             snake.Head = head;
             return snake;
         }
 
         #endregion
 
-        public void MoveSnake(Direction direction, ref bool isGameEnded)
+        public bool IsGameOver() => _status == GameStatus.Ended;
+
+        public void MoveSnake(ConsoleKey key)
         {
+
+            if(_startOfMovement)
+            {
+                var newDirection = KeyToDirection(key, _direction);
+                if(_direction == Direction.Right || _direction == Direction.Left)
+                {
+                    _direction = newDirection == Direction.Up || newDirection == Direction.Down ? newDirection : _direction;
+                }
+                else if(_direction == Direction.Down || _direction == Direction.Up)
+                {
+                    _direction = newDirection == Direction.Left || newDirection == Direction.Right ? newDirection : _direction;
+                }
+                _startOfMovement = false;
+            }
+
+
             int speedX = 0;
             int speedY = 0;
 
-            speedX = direction == Direction.Right ? 1 : direction == Direction.Left ? -1 : 0;
-            speedY = direction == Direction.Down ? 1 : direction == Direction.Up ? -1 : 0;
+            speedX = _direction == Direction.Right ? 1 : _direction == Direction.Left ? -1 : 0;
+            speedY = _direction == Direction.Down ? 1 : _direction == Direction.Up ? -1 : 0;
 
             Point newPosition = _snake.Head.Position;
             newPosition.X += speedX;
@@ -68,34 +109,23 @@ namespace Library.Logics
                 else if(_arr.GetPointValue(newPosition) == CharacterContent.Tail)
                 {
                     // game cancel resolutions
-                    isGameEnded = true;
+                    _status = GameStatus.Ended;
                 }
                 else
                 {
-                    _snake.MoveSnake(direction);
+                    _snake.MoveSnake(_direction);
                 }
             }
             else
             {
                 // game cancel Resolutions
-                isGameEnded = true;
+                _status = GameStatus.Ended;
             }
+
+            _startOfMovement = true;
         }
 
-        public static Direction ChangeDirection(Direction currentDirection, Direction newDirection)
-        {
-            if(currentDirection == Direction.Right || currentDirection == Direction.Left)
-            {
-                return newDirection == Direction.Up || newDirection == Direction.Down ? newDirection : currentDirection;
-            }
-            else if(currentDirection == Direction.Down || currentDirection == Direction.Up)
-            {
-                return newDirection == Direction.Left || newDirection == Direction.Right ? newDirection : currentDirection;
-            }
-            return currentDirection;
-        }
-
-        public static Direction KeyToDirection(ConsoleKey key, Direction oldDirection)
+        public static Direction KeyToDirection(ConsoleKey key, Direction direction)
         {
             if (key == ConsoleKey.RightArrow || key == ConsoleKey.L)
                 return Direction.Right;
@@ -105,17 +135,17 @@ namespace Library.Logics
                 return Direction.Up;
             else if (key == ConsoleKey.DownArrow || key == ConsoleKey.J)
                 return Direction.Down;
-            return oldDirection;
+            return direction;
         }
 
     }
 
+
     public enum GameStatus
     {
-        Initialize = 0,
-        IsRunning = 1,
-        IsPaused = 2,
-        IsEnded
+        Running,
+        Paused,
+        Ended
     }
 
     #endregion

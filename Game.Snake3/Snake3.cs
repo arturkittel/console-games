@@ -27,29 +27,23 @@ public class Snake3
     
     // Можно ведь отвязаться от консольного ввода    
     // GameRules должен перестать быть статическим
-    private void Run(ConsoleOutputSource warp)
+    private void Run(ConsoleOutputSource source)
     {
         // Initialize indexed array 
-        IndexedArray arr = new IndexedArray(19, CharacterContent.Field, warp); 
+        IndexedArray arr = new IndexedArray(19, CharacterContent.Field, source); 
 
         // Initialize game info 
         GameInfo info = new GameInfo(arr);
         info.Ticks = 5;
 
-        var gameRules = new GameRules(arr, info);
         // Initialize snake rules
-        gameRules.CreateRandomFood();
+        var gameRules = new GameRules(arr);
 
         Thread.Sleep(1500);
 
         // Initialize game
         ConsoleKey key = ConsoleKey.None; 
-        Direction currentDirection = Direction.Right;
-        bool isThisIsTheEnd = false;
-        bool startOfMovement = true;
-        bool isPaused = false;
-        info.GameStatus = !isPaused; 
-        while (key != ConsoleKey.Escape && !isThisIsTheEnd)
+        while (key != ConsoleKey.Escape && !gameRules.IsGameOver())
         {
             while(Console.KeyAvailable)
             {
@@ -57,24 +51,15 @@ public class Snake3
                 key = Console.ReadKey(intercept: true).Key;
                 if(key == ConsoleKey.Spacebar)
                 {
-                    isPaused = !isPaused;
-                    info.GameStatus = !isPaused; 
+                    gameRules.Pause();
                 }
             }
-            if(isPaused)
+            if(gameRules.IsPaused)
             {
                 continue;
             }
-            if(startOfMovement)
-            {
-                var newDirection = GameRules.KeyToDirection(key, currentDirection);
-                currentDirection = GameRules.ChangeDirection(currentDirection, newDirection);
-                startOfMovement = false;
-            }
-            // Вот как найти MoveSnake recursively?
-            gameRules.MoveSnake(currentDirection, ref isThisIsTheEnd);
+            gameRules.MoveSnake(key);
             Thread.Sleep(125);
-            startOfMovement = true;
             info.Ticks++;
         }
     }
