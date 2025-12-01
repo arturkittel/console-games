@@ -35,10 +35,10 @@ public class Snake3
         // Initialize game info 
         GameInfo info = new GameInfo(arr);
         info.Ticks = 5;
-        
+
+        var gameRules = new GameRules(arr, info);
         // Initialize snake rules
-        var snake = GameRules.CreateSnake(arr, info);
-        GameRules.CreateRandomFood(arr, snake);
+        gameRules.CreateRandomFood();
 
         Thread.Sleep(1500);
 
@@ -72,7 +72,7 @@ public class Snake3
                 startOfMovement = false;
             }
             // Вот как найти MoveSnake recursively?
-            GameRules.MoveSnake(currentDirection, snake, arr, ref isThisIsTheEnd);
+            gameRules.MoveSnake(currentDirection, ref isThisIsTheEnd);
             Thread.Sleep(125);
             startOfMovement = true;
             info.Ticks++;

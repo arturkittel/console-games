@@ -7,29 +7,43 @@ namespace Library.Logics
 
     #region snake rules
 
-    public static class GameRules 
+    public class GameRules 
     {
-        public static void CreateRandomFood(IndexedArray arr, Snake snake)
+        private Snake _snake;
+        private IndexedArray _arr;
+        private GameInfo _info;
+
+        public GameRules(IndexedArray arr, GameInfo info)
         {
-            Random rand = new Random();
-            var point = new Point(rand.Next(arr.Size), rand.Next(arr.Size));
-            while(snake.ContainsValue(point))
-            {
-                point = new Point(rand.Next(arr.Size), rand.Next(arr.Size));
-            }
-            arr.SetPointValue(point.X, point.Y, CharacterContent.Food);
+            _arr = arr;
+            _snake = CreateSnake(info);
         }
 
-        public static Snake CreateSnake(IndexedArray arr, GameInfo info)
+        #region static creation methods
+
+        public void CreateRandomFood()
         {
-            var point = new Point(arr.Size / 2, arr.Size / 2);
-            var head = new SnakeNode(arr, x: point.X, y: point.Y, content: CharacterContent.Head);
-            var snake = new Snake(arr, info);
+            Random rand = new Random();
+            var point = new Point(rand.Next(_arr.Size), rand.Next(_arr.Size));
+            while(_snake.ContainsValue(point))
+            {
+                point = new Point(rand.Next(_arr.Size), rand.Next(_arr.Size));
+            }
+            _arr.SetPointValue(point.X, point.Y, CharacterContent.Food);
+        }
+
+        private Snake CreateSnake(GameInfo info)
+        {
+            var point = new Point(_arr.Size / 2, _arr.Size / 2);
+            var head = new SnakeNode(_arr, x: point.X, y: point.Y, content: CharacterContent.Head);
+            var snake = new Snake(_arr, info);
             snake.Head = head;
             return snake;
         }
 
-        public static void MoveSnake(Direction direction, Snake snake, IndexedArray arr, ref bool isGameEnded)
+        #endregion
+
+        public void MoveSnake(Direction direction, ref bool isGameEnded)
         {
             int speedX = 0;
             int speedY = 0;
@@ -37,28 +51,28 @@ namespace Library.Logics
             speedX = direction == Direction.Right ? 1 : direction == Direction.Left ? -1 : 0;
             speedY = direction == Direction.Down ? 1 : direction == Direction.Up ? -1 : 0;
 
-            Point newPosition = snake.Head.Position;
+            Point newPosition = _snake.Head.Position;
             newPosition.X += speedX;
             newPosition.Y += speedY;
             bool isInsideBoard = 
-                newPosition.X < arr.Size && newPosition.X >= 0 
-                && newPosition.Y < arr.Size && newPosition.Y >= 0;
+                newPosition.X < _arr.Size && newPosition.X >= 0 
+                && newPosition.Y < _arr.Size && newPosition.Y >= 0;
 
             if (isInsideBoard)
             {
-                if(arr.GetPointValue(newPosition.X, newPosition.Y) == CharacterContent.Food)
+                if(_arr.GetPointValue(newPosition.X, newPosition.Y) == CharacterContent.Food)
                 {
-                    snake.AddHead(arr, newPosition);
-                    CreateRandomFood(arr, snake);
+                    _snake.AddHead(_arr, newPosition);
+                    CreateRandomFood();
                 }
-                else if(arr.GetPointValue(newPosition) == CharacterContent.Tail)
+                else if(_arr.GetPointValue(newPosition) == CharacterContent.Tail)
                 {
                     // game cancel resolutions
                     isGameEnded = true;
                 }
                 else
                 {
-                    snake.MoveSnake(direction);
+                    _snake.MoveSnake(direction);
                 }
             }
             else
@@ -94,6 +108,14 @@ namespace Library.Logics
             return oldDirection;
         }
 
+    }
+
+    public enum GameStatus
+    {
+        Initialize = 0,
+        IsRunning = 1,
+        IsPaused = 2,
+        IsEnded
     }
 
     #endregion
