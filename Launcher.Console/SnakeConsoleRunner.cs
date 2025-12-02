@@ -21,7 +21,13 @@ public class SnakeConsoleRunner
             Thread.Sleep(1500);
 
             IInputSource inputSource = new ConsoleInputSource();
-            var game = new SnakeGame(inputSource, outputSource, 24, CharacterContent.Field);
+            var conf = new Configuration()
+            {
+                Background = CharacterContent.Field,
+                GameSize = 24
+            };
+
+            var game = new SnakeGame(inputSource, outputSource, conf);
             Thread.Sleep(1500);
             game.Run();
         }

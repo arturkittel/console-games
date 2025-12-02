@@ -1,5 +1,10 @@
 ﻿namespace Library.Logics
 {
+    public class Configuration
+    {
+        public int GameSize { get; set; }
+        public CharacterContent Background { get; set; }
+    }
     #region snake rules
 
     public class SnakeGame 
@@ -17,10 +22,10 @@
         public bool IsPaused => Status == GameStatus.Paused;
         public bool IsGameOver() => _status == GameStatus.Ended;
 
-        public SnakeGame(IInputSource inputSource, IOutputSource outputSource, int gameSize, char fieldCharacter)
+        public SnakeGame(IInputSource inputSource, IOutputSource outputSource, Configuration configuration)
         {
             _inputSource = inputSource;
-            _arr = new IndexedArray(gameSize, fieldCharacter, outputSource);
+            _arr = new IndexedArray(configuration.GameSize, configuration.Background.Character, outputSource);
             _info = new GameInfo(_arr);
             _snake = CreateSnake();
             CreateRandomFood();
@@ -98,12 +103,12 @@
 
             if (isInsideBoard)
             {
-                if(_arr.GetPointValue(newPosition.X, newPosition.Y) == CharacterContent.Food)
+                if(_arr.GetPointValue(newPosition.X, newPosition.Y) == CharacterContent.Food.Character)
                 {
                     _snake.AddHead(_arr, newPosition);
                     CreateRandomFood();
                 }
-                else if(_arr.GetPointValue(newPosition) == CharacterContent.Tail)
+                else if(_arr.GetPointValue(newPosition) == CharacterContent.Tail.Character)
                 {
                     // game cancel resolutions
                     _status = GameStatus.Ended;
@@ -131,13 +136,13 @@
             {
                 point = new Point(rand.Next(_arr.Size), rand.Next(_arr.Size));
             }
-            _arr.SetPointValue(point.X, point.Y, CharacterContent.Food);
+            _arr.SetPointValue(point.X, point.Y, CharacterContent.Food.Character);
         }
 
         private Snake CreateSnake()
         {
             var point = new Point(_arr.Size / 2, _arr.Size / 2);
-            var head = new SnakeNode(_arr, x: point.X, y: point.Y, content: CharacterContent.Head);
+            var head = new SnakeNode(_arr, x: point.X, y: point.Y, content: CharacterContent.Head.Character);
             var snake = new Snake(_info);
             snake.Head = head;
             return snake;
@@ -287,7 +292,7 @@
        
         private void _ClearArraySource()
         {
-            _arraySource.SetPointValue(_point.X, _point.Y, CharacterContent.Field);
+            _arraySource.SetPointValue(_point.X, _point.Y, CharacterContent.Field.Character);
         }
 
         private void _UpdateArraySource()
@@ -308,17 +313,64 @@
         Ended
     }
 
-    public static class CharacterContent 
+    public class CharacterContent 
     {
-        
-        public static char Field => '#';
+        private static Dictionary<char, CharacterContent> _source;
 
-        public static char Head => '@';
+        static CharacterContent()
+        {
+            _source = new Dictionary<char, CharacterContent>();
+        }
+        public char Character { get; init; }
 
-        public static char Tail => '+';
+        public static CharacterContent Field 
+        {
+            get
+            {
+                if(!_source.ContainsKey('#'))
+                {
+                    _source.Add('#', new CharacterContent() { Character = '#' });
+                }
+                return _source['#'];
+            }
+        }
+ 
+        public static CharacterContent Head 
+        {
+            get
+            {
+                if(!_source.ContainsKey('@'))
+                {
+                    _source.Add('@', new CharacterContent() { Character = '@' });
+                }
+                return _source['@'];
+            }
+        }
 
-        public static char Food => 't';
 
+        public static CharacterContent Tail 
+        {
+            get
+            {
+                if(!_source.ContainsKey('+'))
+                {
+                    _source.Add('+', new CharacterContent() { Character = '+' });
+                }
+                return _source['+'];
+            }
+        }
+
+        public static CharacterContent Food 
+        {
+            get
+            {
+                if(!_source.ContainsKey('t'))
+                {
+                    _source.Add('t', new CharacterContent() { Character = 't' });
+                }
+                return _source['t'];
+            }
+        }
     }
 
     public enum Direction

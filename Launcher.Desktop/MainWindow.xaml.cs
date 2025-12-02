@@ -180,7 +180,14 @@ namespace Library.PcView
 
             _outputSource = new WindowOutputSource();
             _arr = new IndexedArray(Rows, '-', _outputSource);
-            _game = new SnakeGame(null, null, Rows, CharacterContent.Field);
+
+            var conf = new Configuration()
+            {
+                GameSize = Rows,
+                Background = CharacterContent.Field
+            };
+
+            _game = new SnakeGame(null, null, conf);
 
             _cursorX = 0;
             _cursorY = 0;
