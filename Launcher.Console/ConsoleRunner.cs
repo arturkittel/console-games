@@ -2,15 +2,30 @@
 
 namespace Library.ConsoleLauncher;
 
-public class SnakeConsoleRunner
+public class ConsoleRunner
 {
     #region public creating methods
 
-    public static SnakeConsoleRunner CreateGame() => new SnakeConsoleRunner();
+    public static ConsoleRunner CreateSnake3Game()
+    {
+        var runner = new ConsoleRunner();
+        runner.RunSnake3Game();
+        return runner;
+    }
+    public static ConsoleRunner CreateTicTacGame()
+    {
+        var runner = new ConsoleRunner();
+        runner.RunTicTacGame();
+        return runner;
+    }
 
     #endregion
 
-    internal SnakeConsoleRunner()
+    internal ConsoleRunner()
+    {
+    }
+    
+    internal void RunSnake3Game()
     {
         ConsoleOutputSource outputSource = new ConsoleOutputSource();
         ConsoleKey key = ConsoleKey.None;
@@ -31,6 +46,13 @@ public class SnakeConsoleRunner
             Thread.Sleep(1500);
             game.Run();
         }
+    }
+
+    internal void RunTicTacGame()
+    {
+        var inputSource = new ConsoleInputSource();
+        var outputSource = new ConsoleOutputSource();
+        var ticTac = new TicTac(inputSource, outputSource);
     }
 }
 

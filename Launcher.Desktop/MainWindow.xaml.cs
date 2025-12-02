@@ -179,7 +179,7 @@ namespace Library.PcView
             int size = Rows * Columns;
 
             _outputSource = new WindowOutputSource();
-            _arr = new IndexedArray(Rows, '-', _outputSource);
+            _arr = new IndexedArray(Rows, '-', _outputSource, fillRequired:true);
 
             var conf = new Configuration()
             {

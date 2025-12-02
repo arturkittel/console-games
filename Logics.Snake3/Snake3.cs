@@ -1,10 +1,13 @@
 ﻿namespace Library.Logics
 {
+    #region Configuaration
     public class Configuration
     {
         public int GameSize { get; set; }
         public CharacterContent Background { get; set; }
     }
+    #endregion
+
     #region snake rules
 
     public class SnakeGame 
@@ -25,7 +28,11 @@
         public SnakeGame(IInputSource inputSource, IOutputSource outputSource, Configuration configuration)
         {
             _inputSource = inputSource;
-            _arr = new IndexedArray(configuration.GameSize, configuration.Background.Character, outputSource);
+            _arr = new IndexedArray(
+                configuration.GameSize, 
+                configuration.Background.Character, 
+                outputSource, 
+                fillRequired:true);
             _info = new GameInfo(_arr);
             _snake = CreateSnake();
             CreateRandomFood();
@@ -413,186 +420,6 @@
         public override string ToString() => $"x: {X}, y: {Y}";
 
     }
-    #endregion
-
-    #region IGameInfo
-
-    public class GameInfo : IGameInfo
-    {
-
-        private int _ticks;
-        private int _length;
-        private bool _gameStatus;
-        IndexedArray _arr;
-
-        public GameInfo(IndexedArray arr)
-        {
-            _arr = arr;
-        }
-
-        public int Ticks
-        {
-            get => _ticks;
-            set
-            {
-                _ticks = value;
-                _arr.UpdateGameInfo(this);
-            }
-        }
-
-        public int Length
-        {
-            get => _length;
-            set
-            {
-                _length = value;
-                _arr.UpdateGameInfo(this);
-            }
-        }
-
-        public bool GameStatus
-        {
-            get => _gameStatus;
-            set
-            {
-                _gameStatus = value;
-                _arr.UpdateGameInfo(this);
-            }
-        }
-
-        public override string ToString()
-        {
-            return $"Length is: {Length}\nTicks is: {Ticks}" +
-                $"\nGame is: {(_gameStatus ? "running" : "paused ")}";
-        }
-    }
-
-
-    public interface IGameInfo
-    {
-
-    }
-
-    #endregion
-
-    #region Indexed Array
-    
-    /// <summary>
-    /// Массив X,Y проиндексированный как обычный линейный массив
-    /// </summary>
-    public class IndexedArray
-    {
-
-        private int _size;
-        private char _backgroundCharacter;
-        private char[] _arr;
-        private IOutputSource _consoleOutputSource;
-
-        public int Size { get => _size; }
-        public char BackgroundCharacter { get => _backgroundCharacter; }
-        public char[] Arr { get => _arr; }
-
-        public char this[int i]
-        {
-            get => _arr[i];
-            private set => _arr[i] = value;
-        }
-
-        public IndexedArray(int size, char background, 
-                 IOutputSource consoleOutputSource)
-        {
-            _consoleOutputSource = consoleOutputSource;
-
-            _size = size;
-            _backgroundCharacter = background;
-            _arr = new char[_size * _size];
-            _consoleOutputSource.Clear();
-            for(int X = 0; X < _size; X++)
-            {
-                for(int Y = 0; Y < _size; Y++)
-                {
-                    SetPointValue(X, Y, _backgroundCharacter);
-                }
-            }
-        }
-
-        public void Clear()
-        {
-            for(int X = 0; X < _size; X++)
-            {
-                for(int Y = 0; Y < _size; Y++)
-                {
-                    SetPointValue(X, Y, _backgroundCharacter);
-                }
-            }
-        }
-        
-        public void SetPointValue(int X, int Y, char character)
-        {
-            if (X >= _size || X < 0 || Y >= _size || Y < 0)
-            {
-                throw new System.Exception("Out of size of indexed array");
-            }
-            int index = IndexExtensions.GetIndex(X, Y, _size);
-            _arr[index] = character;
-            _OutToConsole(X, Y, GetPointValue(X, Y));
-        }
-
-        public char GetPointValue(int x, int y)
-        {
-            var index = IndexExtensions.GetIndex(x, y, _size);
-            return _arr[index];
-        }
-
-        public char GetPointValue(Point p)
-        {
-            var index = IndexExtensions.GetIndex(p.X, p.Y, _size);
-            return _arr[index];
-        }
-
-        internal static class IndexExtensions
-        {
-            internal static int GetIndex(int x, int y, int depth)
-            {
-                return x + depth * y;
-            }
-            internal static int GetXFrom(int index, int depth)
-            {
-                return index % depth; 
-            }
-            internal static int GetYFrom(int index, int depth)
-            {
-                return index / depth;
-            }
-        }
-
-        private void _OutToConsole(int x, int y, char symbol)
-        {
-            _consoleOutputSource.SetCursorPosition(x, y);
-            _consoleOutputSource.Write(symbol);
-        }
-
-        public void UpdateGameInfo(IGameInfo info)
-        {
-            _consoleOutputSource.SetCursorPosition(0, Size);
-            _consoleOutputSource.Write(info.ToString());
-        }
-    }
-
-
-    #endregion
-
-    #region InputSource
-
-    public interface IInputSource
-    {
-        public ConsoleKey Key { get; }
-        public void ReadKey();
-        public bool KeyAvailable { get; }
-        public bool EscapeKeyPressed { get; }
-        public bool PauseKeyPressed { get; }
-    }
-
     #endregion
 
     #region IOutputSource 

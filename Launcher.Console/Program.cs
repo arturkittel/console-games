@@ -1,3 +1,4 @@
 ﻿using Library.ConsoleLauncher;
 
-var game = SnakeConsoleRunner.CreateGame();
+// var game = ConsoleRunner.CreateTicTacGame();
+// var game = ConsoleRunner.CreateSnake3Game();

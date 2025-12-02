@@ -5,7 +5,6 @@ public static class TicTacStatic
     static int SIZE = 3;
     static readonly char PlayerNULL = '-';
 
-    static bool _isRunning = false;
 
     static char[] _arr = new char[9];
     static char[] _inputBase = new char[] {'-', 'x', 'o'};
@@ -28,8 +27,6 @@ public static class TicTacStatic
 
     static void Run()
     {
-        _isRunning = true;
-
         string line = "";
         int x, y;
         while(CheckInputPrompt(out line))
