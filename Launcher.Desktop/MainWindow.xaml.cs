@@ -58,12 +58,12 @@ namespace Library.PcView
                    System.ConsoleKey key = FromWindowsToConsole(windowsKey);
                     
                    // Get direction from key
-                   var newDirection = GameRules.KeyToDirection(key, currentDirection);
+                   var newDirection = SnakeGame.KeyToDirection(key, currentDirection);
                    // currentDirection = GameRules.ChangeDirection(currentDirection, newDirection);
                     
                    // Move snake in direction
                    // Rules is already initialized here...
-                   _rules.MoveSnake(ref _isGameEnded);
+                   _game.MoveSnake(key);
                    // RK: Why to use static MoveSnake whenever you can use non static? 
 
                    MessageBox.Show(_snake.Head.Position.ToString());
@@ -180,7 +180,7 @@ namespace Library.PcView
 
             _outputSource = new WindowOutputSource();
             _arr = new IndexedArray(Rows, '-', _outputSource);
-            _rules = new GameRules(_arr);
+            _game = new SnakeGame(null, null, Rows, CharacterContent.Field);
 
             _cursorX = 0;
             _cursorY = 0;
@@ -430,7 +430,7 @@ namespace Library.PcView
         private IndexedArray _arr; 
         private WindowOutputSource _outputSource;
         private Snake _snake;
-        private GameRules _rules;
+        private SnakeGame _game;
 
         private bool _isGameEnded = false;
 

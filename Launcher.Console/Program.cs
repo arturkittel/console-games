@@ -8,5 +8,5 @@
 //var game = new Snake1.Game(speed);
 
 //Library.ConsoleView.TicTacStatic.Launch();
-var game = Library.ConsoleView.Snake3.CreateGame();
+var game = SnakeConsoleRunner.CreateGame();
 //var game = Library.ConsoleView.Snake1.CreateGame(); 

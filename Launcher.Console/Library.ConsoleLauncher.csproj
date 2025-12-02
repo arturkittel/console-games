@@ -1,7 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\Game.Snake3\Library.Snake3.csproj" />
     <ProjectReference Include="..\Logics.Snake3\Library.Logics.csproj" />
   </ItemGroup>
 

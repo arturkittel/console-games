@@ -1,14 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Library.Logics
+﻿namespace Library.Logics
 {
-
     #region snake rules
 
-    public class GameRules 
+    public class SnakeGame 
     {
+        private IInputSource _inputSource;
+
         private Snake _snake;
         private IndexedArray _arr;
         private GameInfo _info;
@@ -17,60 +14,60 @@ namespace Library.Logics
         private bool _startOfMovement;
 
         public GameStatus Status => _status;
-
-        public void Pause()
-        {
-            if(_status == GameStatus.Running)
-            {
-                _status = GameStatus.Paused;
-            }
-            else if(_status == GameStatus.Paused)
-            {
-                _status = GameStatus.Running;
-            }
-        }
         public bool IsPaused => Status == GameStatus.Paused;
+        public bool IsGameOver() => _status == GameStatus.Ended;
 
-        public GameRules(IndexedArray arr)
+        public SnakeGame(IInputSource inputSource, IOutputSource outputSource, int gameSize, char fieldCharacter)
         {
-            _arr = arr;
+            _inputSource = inputSource;
+            _arr = new IndexedArray(gameSize, fieldCharacter, outputSource);
             _info = new GameInfo(_arr);
             _snake = CreateSnake();
             CreateRandomFood();
             _status = GameStatus.Running;
             _direction = Direction.Right;
             _startOfMovement = true;
+            _info.Ticks = 0;
+            _info.GameStatus = true;
         }
 
-        #region private creation methods
-
-        private void CreateRandomFood()
+        public void Run()
         {
-            Random rand = new Random();
-            var point = new Point(rand.Next(_arr.Size), rand.Next(_arr.Size));
-            while(_snake.ContainsValue(point))
+            while(!_inputSource.EscapeKeyPressed && !IsGameOver())
             {
-                point = new Point(rand.Next(_arr.Size), rand.Next(_arr.Size));
+                while(_inputSource.KeyAvailable)
+                {
+                    _inputSource.ReadKey();
+                    if(_inputSource.PauseKeyPressed)
+                    {
+                        Pause();
+                    }
+                }
+                if(IsPaused)
+                {
+                    continue;
+                }
+                MoveSnake(_inputSource.Key);
+                Thread.Sleep(125);
             }
-            _arr.SetPointValue(point.X, point.Y, CharacterContent.Food);
         }
 
-        private Snake CreateSnake()
+        public void Pause()
         {
-            var point = new Point(_arr.Size / 2, _arr.Size / 2);
-            var head = new SnakeNode(_arr, x: point.X, y: point.Y, content: CharacterContent.Head);
-            var snake = new Snake(_arr, _info);
-            snake.Head = head;
-            return snake;
+            if(_status == GameStatus.Running)
+            {
+                _status = GameStatus.Paused;
+                _info.GameStatus = false;
+            }
+            else if(_status == GameStatus.Paused)
+            {
+                _status = GameStatus.Running;
+                _info.GameStatus = true;
+            }
         }
-
-        #endregion
-
-        public bool IsGameOver() => _status == GameStatus.Ended;
 
         public void MoveSnake(ConsoleKey key)
         {
-
             if(_startOfMovement)
             {
                 var newDirection = KeyToDirection(key, _direction);
@@ -123,6 +120,27 @@ namespace Library.Logics
             }
 
             _startOfMovement = true;
+            _info.Ticks++;
+        }
+
+        private void CreateRandomFood()
+        {
+            Random rand = new Random();
+            var point = new Point(rand.Next(_arr.Size), rand.Next(_arr.Size));
+            while(_snake.ContainsValue(point))
+            {
+                point = new Point(rand.Next(_arr.Size), rand.Next(_arr.Size));
+            }
+            _arr.SetPointValue(point.X, point.Y, CharacterContent.Food);
+        }
+
+        private Snake CreateSnake()
+        {
+            var point = new Point(_arr.Size / 2, _arr.Size / 2);
+            var head = new SnakeNode(_arr, x: point.X, y: point.Y, content: CharacterContent.Head);
+            var snake = new Snake(_arr, _info);
+            snake.Head = head;
+            return snake;
         }
 
         public static Direction KeyToDirection(ConsoleKey key, Direction direction)
@@ -138,14 +156,6 @@ namespace Library.Logics
             return direction;
         }
 
-    }
-
-
-    public enum GameStatus
-    {
-        Running,
-        Paused,
-        Ended
     }
 
     #endregion
@@ -292,6 +302,13 @@ namespace Library.Logics
     #endregion
 
     #region Entities
+
+    public enum GameStatus
+    {
+        Running,
+        Paused,
+        Ended
+    }
 
     public static class CharacterContent 
     {
@@ -515,7 +532,20 @@ namespace Library.Logics
 
     #endregion
 
-    #region IConsoleManipulator
+    #region InputSource
+
+    public interface IInputSource
+    {
+        public ConsoleKey Key { get; }
+        public void ReadKey();
+        public bool KeyAvailable { get; }
+        public bool EscapeKeyPressed { get; }
+        public bool PauseKeyPressed { get; }
+    }
+
+    #endregion
+
+    #region IOutputSource 
 
     public interface IOutputSource 
     {
@@ -525,32 +555,6 @@ namespace Library.Logics
        public void Clear();
     }
     
-    // Когда я буду использовать новые классы ConsoleWarp
-    // Нужен будет новый приемик IConsoleManipulator
-    // Куда нужно будет заправлять вывод (например в графический источник)
-    public class ConsoleOutputSource : IOutputSource 
-    {
-       public void SetCursorPosition(int x, int y) 
-       {
-           Console.SetCursorPosition(x, y);
-       }
-
-       public void Write(char symbol)
-       {
-          Console.Write(symbol);
-       }
-
-       public void Write(string str)
-       {
-           Console.Write(str);
-       }
-
-       public void Clear()
-       {
-          Console.Clear();
-       }
-    }
-
     public class WindowOutputSource : IOutputSource 
     {
        public void SetCursorPosition(int x, int y) 
