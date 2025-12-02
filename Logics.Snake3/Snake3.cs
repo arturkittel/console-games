@@ -138,7 +138,7 @@
         {
             var point = new Point(_arr.Size / 2, _arr.Size / 2);
             var head = new SnakeNode(_arr, x: point.X, y: point.Y, content: CharacterContent.Head);
-            var snake = new Snake(_arr, _info);
+            var snake = new Snake(_info);
             snake.Head = head;
             return snake;
         }
@@ -165,15 +165,13 @@
     public class Snake
     {
 
-        private IndexedArray _arr;
         private GameInfo _info;
         private int _length;
         public int Length => _length;
         public SnakeNode Head { get; set; }
 
-        internal Snake(IndexedArray arr, GameInfo info)
+        internal Snake(GameInfo info)
         {
-            _arr = arr;
             _info = info;
             _length = 1;
             

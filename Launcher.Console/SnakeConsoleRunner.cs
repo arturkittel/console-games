@@ -4,7 +4,6 @@ namespace Library.ConsoleView;
 
 public class SnakeConsoleRunner
 {
-
     #region public creating methods
 
     public static SnakeConsoleRunner CreateGame() => new SnakeConsoleRunner();
@@ -26,7 +25,6 @@ public class SnakeConsoleRunner
             Thread.Sleep(1500);
             game.Run();
         }
-
     }
 }
 
