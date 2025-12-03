@@ -12,6 +12,7 @@ public class ConsoleRunner
         runner.RunSnake3Game();
         return runner;
     }
+
     public static ConsoleRunner CreateTicTacGame()
     {
         var runner = new ConsoleRunner();
@@ -19,12 +20,22 @@ public class ConsoleRunner
         return runner;
     }
 
+    public static ConsoleRunner CreateTetrisGame()
+    {
+        var runner = new ConsoleRunner();
+        runner.RunTetrisGame();
+        return runner;
+    }
+
     #endregion
 
+    #region construction
     internal ConsoleRunner()
     {
     }
-    
+    #endregion
+
+    #region Run game methods    
     internal void RunSnake3Game()
     {
         ConsoleOutputSource outputSource = new ConsoleOutputSource();
@@ -54,6 +65,14 @@ public class ConsoleRunner
         var outputSource = new ConsoleOutputSource();
         var ticTac = new TicTac(inputSource, outputSource);
     }
+
+    internal void RunTetrisGame()
+    {
+        var inputSource = new ConsoleInputSource();
+        var outputSource = new ConsoleOutputSource();
+        var tetris = new Tetris(inputSource, outputSource);
+    }
+    #endregion
 }
 
 

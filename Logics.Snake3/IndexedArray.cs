@@ -10,6 +10,7 @@
         private char _backgroundCharacter;
         private char[] _arr;
         private IOutputSource _consoleOutputSource;
+        private IGameInfo _gameInfo;
 
         public int Size { get => _size; }
         public char BackgroundCharacter { get => _backgroundCharacter; }
@@ -35,6 +36,11 @@
             {
                 Fill();
             }
+        }
+
+        public void InitializeGameinfo()
+        {
+            _gameInfo = new BaseGameInfo(this);    
         }
 
         private void Fill()
@@ -108,6 +114,13 @@
         {
             _consoleOutputSource.SetCursorPosition(0, Size);
             _consoleOutputSource.Write(info.ToString());
+        }
+
+        public void UpdateGameInfo(string message)
+        {
+           _gameInfo.Message = message;
+           _consoleOutputSource.SetCursorPosition(0, Size);
+           _consoleOutputSource.Write(_gameInfo.ToString()); 
         }
 
         public void UpdateMessageLine()
