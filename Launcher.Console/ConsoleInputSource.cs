@@ -17,5 +17,8 @@ namespace Library.ConsoleLauncher
         public bool KeyAvailable => Console.KeyAvailable;
         public bool EscapeKeyPressed => _keyPressed == ConsoleKey.Escape;
         public bool PauseKeyPressed => _keyPressed == ConsoleKey.Spacebar;
+        public bool RightKeyPressed  => _keyPressed == ConsoleKey.D;
+        public bool LeftKeyPressed  => _keyPressed == ConsoleKey.A;
+        public bool DownKeyPressed  => _keyPressed == ConsoleKey.S;
     }
 }

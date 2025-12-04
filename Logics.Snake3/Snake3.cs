@@ -315,6 +315,7 @@
 
     public enum GameStatus
     {
+        Initialize,
         Running,
         Paused,
         Ended

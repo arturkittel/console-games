@@ -8,5 +8,8 @@
         public bool KeyAvailable { get; }
         public bool EscapeKeyPressed { get; }
         public bool PauseKeyPressed { get; }
+        public bool RightKeyPressed { get; }
+        public bool LeftKeyPressed { get; }
+        public bool DownKeyPressed { get; }
     }
 }
