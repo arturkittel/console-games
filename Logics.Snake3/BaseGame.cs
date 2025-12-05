@@ -5,40 +5,26 @@
     /// </summary>
     public abstract class BaseGame
     {
-
         protected IInputSource _inputSource;
         protected IOutputSource _outputSource;
-        protected IndexedArray _indexedArray;
 
-        protected GameStatus _status;
-
-        public IndexedArray Array { get => _indexedArray; }
+        // Почему IndexedArray должен быть везде?
+        // А если есть игра, которая не использует 
+        // Поклеточное отображение?
 
         public BaseGame(IInputSource input, IOutputSource output)
         {
             _inputSource = input;
             _outputSource = output;
-            _status = GameStatus.Initialize;
-            InitializeIndexedArray();
         }
 
-        public abstract void InitializeIndexedArray();
-
-        public virtual void Run()
-        {
-
-        }
-        protected abstract bool IsGameOver { get; }
-        protected virtual bool GameMainCondition { get; }
-        protected abstract void Pause();
-        protected abstract void Move();
-        protected virtual void Sleep() => Thread.Sleep(150);
-        protected abstract void HandleInput();
-        protected bool IsPaused => _status == GameStatus.Paused;
+        public abstract void Run();
    }
 
     public class Game : BaseGame
     {
+        #region Game Instance declaration
+
         private static Game _mainGameInstance;
         public static Game MainGame
         {
@@ -48,28 +34,28 @@
             }
         }
 
+        #endregion
+
+        protected GameStatus _status;
+        protected IndexedArray _indexedArray;
+        public IndexedArray Array { get => _indexedArray; }
+
         public Game(IInputSource input, IOutputSource output) : base(input, output)
         {
             _mainGameInstance = this;
+            _status = GameStatus.Initialize;
+            InitializeIndexedArray();
+            // IndexedArray инициализируется через конфигурацию,
+            // либо со стандартными размерами
+            // можно использовать без параметров
         }
 
-        public override void InitializeIndexedArray()
+        public virtual void InitializeIndexedArray()
         {
         }
 
-        protected override bool IsGameOver => false;
-        protected override bool GameMainCondition => !IsGameOver && !_inputSource.EscapeKeyPressed;
-        protected override void Pause()
-        {
-            if(_status == GameStatus.Running)
-            {
-                _status = GameStatus.Paused;
-            }
-            else if(_status == GameStatus.Paused)
-            {
-                _status = GameStatus.Running;
-            }
-        }
+        protected virtual bool IsGameOver => false;
+        protected virtual bool GameMainCondition { get => !IsGameOver && !_inputSource.EscapeKeyPressed; }
 
         public override void Run()
         {
@@ -93,14 +79,28 @@
             }
         }
 
-        protected override void HandleInput()
+        protected virtual void HandleInput()
         {
 
         }
 
-        protected override void Move()
+        protected virtual void Move()
         {
 
         }
+        protected virtual void Pause()
+        {
+
+            if(_status == GameStatus.Running)
+            {
+                _status = GameStatus.Paused;
+            }
+            else if(_status == GameStatus.Paused)
+            {
+                _status = GameStatus.Running;
+            }
+        }
+        protected virtual void Sleep() => Thread.Sleep(150);
+        protected bool IsPaused => _status == GameStatus.Paused;
     }
 }
