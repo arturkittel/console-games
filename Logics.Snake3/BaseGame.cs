@@ -3,25 +3,7 @@
     /// <summary>
     /// Базовый класс, для всех игр
     /// </summary>
-    public abstract class BaseGame
-    {
-        protected IInputSource _inputSource;
-        protected IOutputSource _outputSource;
-
-        // Почему IndexedArray должен быть везде?
-        // А если есть игра, которая не использует 
-        // Поклеточное отображение?
-
-        public BaseGame(IInputSource input, IOutputSource output)
-        {
-            _inputSource = input;
-            _outputSource = output;
-        }
-
-        public abstract void Run();
-   }
-
-    public class Game : BaseGame
+    public class Game 
     {
         #region Game Instance declaration
 
@@ -36,12 +18,18 @@
 
         #endregion
 
+        protected IInputSource _inputSource;
+        protected IOutputSource _outputSource;
+
         protected GameStatus _status;
         protected IndexedArray _indexedArray;
         public IndexedArray Array { get => _indexedArray; }
 
-        public Game(IInputSource input, IOutputSource output) : base(input, output)
+        public Game(IInputSource input, IOutputSource output)
         {
+            _inputSource = input;
+            _outputSource = output;
+
             _mainGameInstance = this;
             _status = GameStatus.Initialize;
             InitializeIndexedArray();
@@ -57,7 +45,7 @@
         protected virtual bool IsGameOver => false;
         protected virtual bool GameMainCondition { get => !IsGameOver && !_inputSource.EscapeKeyPressed; }
 
-        public override void Run()
+        public virtual void Run()
         {
             while(GameMainCondition)
             {

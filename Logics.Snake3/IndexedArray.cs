@@ -5,7 +5,6 @@
     /// </summary>
     public class IndexedArray
     {
-
         private int _size;
         private char _backgroundCharacter;
         private char[] _arr;

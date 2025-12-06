@@ -1,6 +1,6 @@
 ﻿namespace Library.Logics
 {
-    public class Tetris : Game 
+    public class Tetris : Game
     {
         private GameInfo _info;
         private GameStatus _status;
@@ -12,33 +12,27 @@
 
         public override void InitializeIndexedArray()
         {
-            _indexedArray = new IndexedArray(24, '#', _outputSource, fillRequired:true);
+            _indexedArray = new IndexedArray(24, '#', _outputSource, fillRequired: true);
             _indexedArray.InitializeGameinfo();
         }
 
-        FigureItem _figureItem;
-
         public override void Run()
         {
-            // FigureItem должен создаваться без передачи MainArray
-            // Как само собой разумеющееся
-            // new FigureItem(0, 0);
-
-            _figureItem = new FigureItem(0, 0);
+            // Create figure here ...
             base.Run();
         }
 
         protected override void HandleInput()
         {
-            if(_inputSource.RightKeyPressed)
+            if (_inputSource.RightKeyPressed)
             {
-                MoveRight();
+                //MoveRight();
             }
-            if(_inputSource.LeftKeyPressed)
+            if (_inputSource.LeftKeyPressed)
             {
-                MoveLeft();
+                //MoveLeft();
             }
-            if(_inputSource.DownKeyPressed)
+            if (_inputSource.DownKeyPressed)
             {
                 MoveDown();
             }
@@ -55,12 +49,12 @@
 
         protected override void Pause()
         {
-            if(_status == GameStatus.Running)
+            if (_status == GameStatus.Running)
             {
                 _status = GameStatus.Paused;
                 _info.GameStatus = false;
             }
-            else if(_status == GameStatus.Paused)
+            else if (_status == GameStatus.Paused)
             {
                 _status = GameStatus.Running;
                 _info.GameStatus = true;
@@ -72,131 +66,139 @@
             MoveDown();
         }
 
-        private void MoveRight()
-        {
-            _figureItem.MoveRight();
-        }
-
-        private void MoveLeft()
-        {
-            _figureItem.MoveLeft();
-        }
-
         private void MoveDown()
         {
             _figureItem.MoveDown();
+            var pos = _figureItem.CheckRightPosition();
+            _indexedArray.UpdateGameInfo("pos is : " + pos);
         }
     }
 
 
     public class FigureItem
     {
-       private Point _point;
-       private Char _content;
-       private IndexedArray _arraySource;
 
-       // Я хочу создавать FigureItem не через (IndexedArray, Int32, Int32)
-       // А через (Int32, Int32)
-       // IndexedArray должен 'подразумеваться' самое собой
-       // Откуда извлекать ему ArraySource???
-       // 
-       // Статический инстанс
-       public FigureItem(int x, int y)
-       {
-           _arraySource = Game.MainGame.Array;
-           // По аналогии с Application.MainWindow 
-           // Game то у нас всегда один
-           _point = new Point() { X = x, Y = y };
-           _content = '@';
-           _UpdateArraySource();
-       }
+        private static readonly List<Point> FigureIV = new List<Point>()
+        {
+            new Point(0,0),
+            new Point(0,1),
+            new Point(0,2),
+            new Point(0,3)
+        };
+        
+        public static FigureItem CreateFigureI
+        {
+            get => new FigureItem(FigureIV);
+        }
 
-       public void MoveDown()
-       {
-          // При перемещении вправо должна быть проверка
-          // до крайнего элемента справа у фигуры.
-          // Если крайняя фигура справа позволяет перемещение
-          // То можно двигаться вправо
-          // ####@####   
-          // ###@@@###
-          /*
-           * |--0---|
-           * |--@@--|
-           * |1-@@-3|
-           * |@@@@@@|
-           * |@@@@@@|
-           * |--2---|
-           * 
-           *
-           *
-           * 0 --> 2 --> 3
-           * 
-           *  @  
-           * @@@ 
-           * 
-           * 
-           *
-           * @ |
-           *   |
-           *   v
-           * @ --->  @ ---> #  'check empty space here'
-           */
+        private Point[] _pointsArr;
+        private IndexedArray _arraySource;
+
+        public FigureItem(int x, int y)
+        {
+            _arraySource = Game.MainGame.Array;
+            // По аналогии с Application.MainWindow 
+            // Game то у нас всегда один
+            _UpdateArraySource();
+        }
+
+        public FigureItem(List<Point> points)
+        {
+            _arraySource = Game.MainGame.Array;
+            _pointsArr = new Point[16];
+        }
+
+        public List<Point> RotateFigure(List<Point> points, Point origin){
+                int x0 = points[i].X - origin.X;
+                int y0 = points[i].Y - origin.Y;
+
+                int xt = x0 * (int)Math.Cos(90) - y0 * (int)Math.Sin(90);
+                int yt = x0 * (int)Math.Sin(90) + y0 * (int)Math.Cos(90);
+
+                xt = xt + origin.X;
+                yt = yt + origin.Y;
+
+                rotatedPoints.Add(new Point(xt, yt));
+            }
+            return rotatedPoints;
+        }
+
+        // Остальные по аналогии
 
 
-            
-          var newY = _point.Y + 1;
-//          _arraySource.UpdateGameInfo(
-//                  $"point.Y is: {_point.Y}\n" + 
-//                  $"NewY is: {newY.ToString()}\n" +
-//                  $"Array Size is: {_arraySource.Size}");
-          // Если newY приравнялся к размеру массива
-          // Значит мы вышли за его границу
-          if(newY >= _arraySource.Size)
-          {
-              return;
-          } 
-          _ClearArraySource();
-          _point.Y++;
-          _UpdateArraySource();
-       }
+        public void MoveDown()
+        {
+            var maxYIndex= 0;
 
-       public void MoveRight()
-       {
-          var newX = _point.X + 1;
-          if(newX >= _arraySource.Size)
-          {
-              return;
-          }
-          _ClearArraySource();
-          _point.X++;
-          _UpdateArraySource();
-       }
+            for(int i = 1; i < _pointsArr.Length; i++)
+            {
+                if (_pointsArr[i].Y > maxYIndex)
+                {
+                    maxYIndex = i;
+                }
+            }
 
-       public void MoveLeft()
-       {
-          var newX = _point.X - 1;
-          if(newX < 0)
-          {
-              return;
-          }
-          _ClearArraySource();
-          _point.X--;
-          _UpdateArraySource();
-       }
+            if ((_points[i] + 1) >= _arraySource.Size)
+            {
+
+            }
+
+            for(int i = 0; i < _pointsArr.Length; i++)
+            {
+                Point point = _pointsArr[i];
+                point.Y += 1;
+            }
+            var newY = _point.Y + 1;
+            if (newY >= _arraySource.Size)
+            {
+                return;
+            }
+            _ClearArraySource();
+            _point.Y++;
+            _UpdateArraySource();
+        }
+
+        public void MoveRight()
+        {
+            var newX = _point.X + 1;
+            if (newX >= _arraySource.Size)
+            {
+                return;
+            }
+            _ClearArraySource();
+            _point.X++;
+            _UpdateArraySource();
+        }
+
+        public void MoveLeft()
+        {
+            var newX = _point.X - 1;
+            if (newX < 0)
+            {
+                return;
+            }
+            _ClearArraySource();
+            _point.X--;
+            _UpdateArraySource();
+        }
 
 
-       private void _ClearArraySource()
-       {
-           _arraySource.SetPointValue(_point.X, _point.Y, CharacterContent.Field.Character);
-       }
+        private void _ClearArraySource()
+        {
+            _arraySource.SetPointValue(_point.X, _point.Y, CharacterContent.Field.Character);
+        }
 
-       private void _UpdateArraySource()
-       {
-           _arraySource.SetPointValue(_point.X, _point.Y, _content);
-       }
+        private void _UpdateArraySource()
+        {
+            _arraySource.SetPointValue(_point.X, _point.Y, _content);
+        }
+
     }
 
-    
+    #region комментарии
+
+    // 1.
+    //
     // 0. Template
     //
     // ############
@@ -223,4 +225,72 @@
     //
     // Когда фигура достигает поля или уже занятого препятствия
     // фигура становится состоянием
+    //
+    //
+    //
+    // 2. 
+    // Я хочу создавать FigureItem не через (IndexedArray, Int32, Int32)
+    // А через (Int32, Int32)
+    // IndexedArray должен 'подразумеваться' самое собой
+    // Откуда извлекать ему ArraySource???
+    // 
+    // Статический инстанс
+
+    // 3.
+    // При перемещении вправо должна быть проверка
+    // до крайнего элемента справа у фигуры.
+    // Если крайняя фигура справа позволяет перемещение
+    // То можно двигаться вправо
+    // ####@####   
+    // ###@@@###
+    /*
+     * |--0---|
+     * |--@@--|
+     * |1-@@-3|
+     * |@@@@@@|
+     * |@@@@@@|
+     * |--2---|
+     * 
+     *
+     *
+     * 0 --> 2 --> 3
+     * 
+     *  @  
+     * @@@ 
+     * 
+     * 
+     *
+     * @ |
+     *   |
+     *   v
+     * @ --->  @ ---> #  'check empty space here'
+     */
+    // 5.
+    //          _arraySource.UpdateGameInfo(
+    //                  $"point.Y is: {_point.Y}\n" + 
+    //                  $"NewY is: {newY.ToString()}\n" +
+    //                  $"Array Size is: {_arraySource.Size}");
+    // Если newY приравнялся к размеру массива
+    // Значит мы вышли за его границу
+
+    // 6.
+    // FigureItem должен создаваться без передачи MainArray
+    // Как само собой разумеющееся
+    // new FigureItem(0, 0);
+    // 
+    // 7.
+    /*
+     *  @           @ 
+     *  @           @
+     *  @           @
+     *  @   @@@@    @
+     *  
+     * 
+     * 
+     *           @ 
+     *  @@@      @      @ 
+     *    @     @@      @@@
+     * 
+     */
+    #endregion
 }
