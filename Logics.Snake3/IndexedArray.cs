@@ -35,11 +35,7 @@
             {
                 Fill();
             }
-        }
-
-        public void InitializeGameinfo()
-        {
-            _gameInfo = new BaseGameInfo(this);    
+            _gameInfo = new BaseGameInfo(this);
         }
 
         private void Fill()

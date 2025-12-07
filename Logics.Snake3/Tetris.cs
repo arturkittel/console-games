@@ -13,7 +13,8 @@
         public override void InitializeIndexedArray()
         {
             _indexedArray = new IndexedArray(24, '#', _outputSource, fillRequired: true);
-            _indexedArray.InitializeGameinfo();
+            _indexedArray.SetPointValue(0, 0, '@');
+            _indexedArray.UpdateGameInfo("Hello, this is the message string");
         }
 
         public override void Run()
@@ -21,6 +22,7 @@
             // Create figure here ...
             base.Run();
         }
+
 
         protected override void HandleInput()
         {
@@ -68,13 +70,9 @@
 
         private void MoveDown()
         {
-            _figureItem.MoveDown();
-            var pos = _figureItem.CheckRightPosition();
-            _indexedArray.UpdateGameInfo("pos is : " + pos);
+
         }
     }
-
-
     public class FigureItem
     {
 
@@ -83,7 +81,7 @@
             new Point(0,0),
             new Point(0,1),
             new Point(0,2),
-            new Point(0,3)
+            new Point(0,3),
         };
         
         public static FigureItem CreateFigureI
@@ -92,7 +90,9 @@
         }
 
         private Point[] _pointsArr;
+        private Point[] _pointsArr1;
         private IndexedArray _arraySource;
+
 
         public FigureItem(int x, int y)
         {
@@ -108,7 +108,11 @@
             _pointsArr = new Point[16];
         }
 
-        public List<Point> RotateFigure(List<Point> points, Point origin){
+        public List<Point> RotateFigure(List<Point> points, Point origin)
+        {
+            var rotatedPoints = new List<Point>();
+            for(int i = 0; i < rotatedPoints.Count; i++)
+            { 
                 int x0 = points[i].X - origin.X;
                 int y0 = points[i].Y - origin.Y;
 
@@ -128,69 +132,20 @@
 
         public void MoveDown()
         {
-            var maxYIndex= 0;
-
-            for(int i = 1; i < _pointsArr.Length; i++)
-            {
-                if (_pointsArr[i].Y > maxYIndex)
-                {
-                    maxYIndex = i;
-                }
-            }
-
-            if ((_points[i] + 1) >= _arraySource.Size)
-            {
-
-            }
-
-            for(int i = 0; i < _pointsArr.Length; i++)
-            {
-                Point point = _pointsArr[i];
-                point.Y += 1;
-            }
-            var newY = _point.Y + 1;
-            if (newY >= _arraySource.Size)
-            {
-                return;
-            }
             _ClearArraySource();
-            _point.Y++;
+            // ++
             _UpdateArraySource();
-        }
 
-        public void MoveRight()
-        {
-            var newX = _point.X + 1;
-            if (newX >= _arraySource.Size)
-            {
-                return;
-            }
-            _ClearArraySource();
-            _point.X++;
-            _UpdateArraySource();
         }
-
-        public void MoveLeft()
-        {
-            var newX = _point.X - 1;
-            if (newX < 0)
-            {
-                return;
-            }
-            _ClearArraySource();
-            _point.X--;
-            _UpdateArraySource();
-        }
-
 
         private void _ClearArraySource()
         {
-            _arraySource.SetPointValue(_point.X, _point.Y, CharacterContent.Field.Character);
+            //_arraySource.SetPointValue(_point.X, _point.Y, CharacterContent.Field.Character);
         }
 
         private void _UpdateArraySource()
         {
-            _arraySource.SetPointValue(_point.X, _point.Y, _content);
+            //_arraySource.SetPointValue(_point.X, _point.Y, _content);
         }
 
     }
