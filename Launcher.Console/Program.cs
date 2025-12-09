@@ -5,8 +5,6 @@ CreateTicTacGame();
 // var game = ConsoleRunner.CreateSnake3Game();
 // var game = ConsoleRunner.CreateTetrisGame(); 
 
-
-
 static void CreateSnake3Game()
 {
 	ConsoleOutputSource outputSource = new ConsoleOutputSource();
