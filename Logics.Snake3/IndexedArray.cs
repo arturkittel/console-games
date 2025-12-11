@@ -83,21 +83,42 @@
             return _arr[index];
         }
 
+        #region IndexExtensions
+
+        /// <summary>
+        /// Расширения для работы с массивом индексирующем (x,y)
+        /// </summary>
         internal static class IndexExtensions
         {
+            /// <summary>
+            /// Перевести (x,y) в index. (Нужно задать значение depth, 
+            /// т.е. то значение по которому происходит деление идекса).
+            /// </summary>
             internal static int GetIndex(int x, int y, int depth)
             {
                 return x + depth * y;
             }
+
+            /// <summary>
+            /// Получить X из индекса по заданной глубине.
+            /// </summary>
             internal static int GetXFrom(int index, int depth)
             {
                 return index % depth; 
             }
+
+            /// <summary>
+            /// Получить Y из индекса по заданной глубине
+            /// </summary>
             internal static int GetYFrom(int index, int depth)
             {
                 return index / depth;
             }
         }
+
+        #endregion
+
+        #region Console Output methods
 
         private void _OutToConsole(int x, int y, char symbol)
         {
@@ -122,6 +143,8 @@
         {
             _consoleOutputSource.SetCursorPosition(0, Size);
         }
+
+        #endregion
     }
     // Допустим я хочу создать сингл-инстансный массив.
     // Мы же не пихаем сингл инстанс прямо в Array класс?
