@@ -1,30 +1,53 @@
 ﻿namespace Library.Logics
 {
-    public class Tetris : Game
+
+#region Game
+
+    public class Tetris
     {
         private GameInfo _info;
         private GameStatus _status;
+        protected IInputSource _inputSource;
+        protected IOutputSource _outputSource;
+        
+        protected IndexedArray _indexedArray;
 
-        public Tetris(IInputSource input, IOutputSource output) : base(input, output)
+        public Tetris(IInputSource input, IOutputSource output)
         {
+            _inputSource = input;
+            _outputSource = output;
+            
+            _indexedArray = new IndexedArray(24, '@', output); 
+            _indexedArray.SetPointValue(0, 0, 'x');
+            
             Run();
         }
 
-        public override void InitializeIndexedArray()
+        protected void Run()
         {
-            _indexedArray = new IndexedArray(24, '#', _outputSource, fillRequired: true);
-            _indexedArray.SetPointValue(0, 0, '@');
-            _indexedArray.UpdateGameInfo("Hello, this is the message string");
+            while(GameMainCondition)
+            {
+                while(_inputSource.KeyAvailable)
+                {
+                    _inputSource.ReadKey();
+                    if(_inputSource.PauseKeyPressed)
+                    {
+                        Pause();
+                    }
+                    HandleInput();
+                }
+                if(IsPaused)
+                {
+                    continue;
+                }
+                Move();
+                Sleep();
+            }
         }
 
-        public override void Run()
-        {
-            // Create figure here ...
-            base.Run();
-        }
+        protected bool GameMainCondition => true;
 
-
-        protected override void HandleInput()
+        protected void HandleInput()
         {
             if (_inputSource.RightKeyPressed)
             {
@@ -40,8 +63,10 @@
             }
         }
 
+        protected virtual void Sleep() => Thread.Sleep(150);
+        protected bool IsPaused => _status == GameStatus.Paused;
 
-        protected override bool IsGameOver
+        protected bool IsGameOver
         {
             get
             {
@@ -49,7 +74,7 @@
             }
         }
 
-        protected override void Pause()
+        protected void Pause()
         {
             if (_status == GameStatus.Running)
             {
@@ -63,7 +88,7 @@
             }
         }
 
-        protected override void Move()
+        protected void Move()
         {
             MoveDown();
         }
@@ -73,38 +98,29 @@
 
         }
     }
+
+#endregion
+
+#region FigureItem
+
     public class FigureItem
     {
-
-        private static readonly List<Point> FigureIV = new List<Point>()
-        {
-            new Point(0,0),
-            new Point(0,1),
-            new Point(0,2),
-            new Point(0,3),
-        };
-        
-        public static FigureItem CreateFigureI
-        {
-            get => new FigureItem(FigureIV);
-        }
-
         private Point[] _pointsArr;
         private Point[] _pointsArr1;
         private IndexedArray _arraySource;
 
 
-        public FigureItem(int x, int y)
+        public FigureItem(int x, int y, IndexedArray array)
         {
-            _arraySource = Game.MainGame.Array;
+            _arraySource = array;
             // По аналогии с Application.MainWindow 
             // Game то у нас всегда один
             _UpdateArraySource();
         }
 
-        public FigureItem(List<Point> points)
+        public FigureItem(List<Point> points, IndexedArray array)
         {
-            _arraySource = Game.MainGame.Array;
+            _arraySource = array;
             _pointsArr = new Point[16];
         }
 
@@ -149,6 +165,8 @@
         }
 
     }
+
+#endregion
 
     #region комментарии
 
