@@ -15,6 +15,10 @@ namespace Library.ConsoleLauncher
         public string ReadLine() => Console.ReadLine();
 
         public bool KeyAvailable => Console.KeyAvailable;
+        
+        
+        // Уже предустановленные проперти. Не прерывают работу цикла.
+        
         public bool EscapeKeyPressed => _keyPressed == ConsoleKey.Escape;
         public bool PauseKeyPressed => _keyPressed == ConsoleKey.Spacebar;
         public bool RightKeyPressed  => _keyPressed == ConsoleKey.D;

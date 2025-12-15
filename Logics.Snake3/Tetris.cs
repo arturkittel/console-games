@@ -6,6 +6,7 @@
     public class Tetris
     {
         private GameInfo _info;
+
         private GameStatus _status;
         protected IInputSource _inputSource;
         protected IOutputSource _outputSource;
@@ -17,7 +18,7 @@
             _inputSource = input;
             _outputSource = output;
             
-            _indexedArray = new IndexedArray(24, '@', output); 
+            _indexedArray = new IndexedArray(24, '@', output);
             _indexedArray.SetPointValue(0, 0, 'x');
             
             Run();

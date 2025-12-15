@@ -1,14 +1,17 @@
 ﻿using Library.ConsoleLauncher;
 using Library.Logics;
 
-CreateTicTacGame();
+// CreateTicTacGame();
+CreateSnake3Game();
 // var game = ConsoleRunner.CreateSnake3Game();
 // var game = ConsoleRunner.CreateTetrisGame(); 
+
 
 static void CreateSnake3Game()
 {
 	ConsoleOutputSource outputSource = new ConsoleOutputSource();
 	ConsoleKey key = ConsoleKey.None;
+
 	while(key != ConsoleKey.Escape)
 	{
 	    Console.Clear();
@@ -18,8 +21,8 @@ static void CreateSnake3Game()
 	    IInputSource inputSource = new ConsoleInputSource();
 	    var conf = new Configuration()
 	    {
-		Background = CharacterContent.Field,
-		GameSize = 24
+			Background = CharacterContent.Field,
+			GameSize = 24
 	    };
 
 	    var game = new SnakeGame(inputSource, outputSource, conf);
